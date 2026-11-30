@@ -3,6 +3,7 @@
 import { getBuildings, getPlace, getWalkRoutes } from '../api.js'
 import { fractionOnPath } from '../geo.js'
 import { createMap, drawBuildings, drawMarkers, drawRoute, flyTo, renderLegend } from '../map.js'
+import { placeUrl } from '../routes.js'
 import { $, escapeHtml, loadErrorMessage, param } from '../util.js'
 
 // 1. 주소 값, 화면 상태
@@ -162,7 +163,7 @@ async function load() {
   }
   drawPlaceMarkers()
   renderLegend($('#map-legend'), ['entrance', 'landmark', 'route'])
-  $('#btn-detail').href = `/place?id=${placeId}`
+  $('#btn-detail').href = placeUrl(placeId)
 
   if (routeResult.status === 'rejected') {
     state.error = loadErrorMessage(routeResult.reason)

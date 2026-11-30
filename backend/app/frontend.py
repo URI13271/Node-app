@@ -46,6 +46,17 @@ CSP = "; ".join(
 )
 
 
+class Page:
+    """화면 주소 (확장자 없음). 파일은 frontend/<이름>.html, 홈은 index.html.
+    프론트 같은 목록: frontend/js/routes.js 의 PAGE. 주소를 바꾸면 두 곳을 함께 바꾼다."""
+
+    HOME = "/"
+    PLACE = "/place"
+    GUIDE = "/guide"
+    ADMIN = "/admin"
+    ABOUT = "/about"
+
+
 HEADER_BY_MODE = {"report-only": "Content-Security-Policy-Report-Only", "enforce": "Content-Security-Policy"}
 
 

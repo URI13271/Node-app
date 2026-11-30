@@ -2,6 +2,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
+import { PAGE } from '../js/routes.js'
 import {
   BASEMAP_TIMEOUT_MS, TILE_ERROR_LIMIT, TILE_ERROR_WINDOW_MS, ATTRIBUTION_OPTIONS, CONTEXT_ATTRIBUTION, attributionPosition,
   createBasemapWatch, isBasemapError, decodeCampusContext, campusContextStyle, flyTo, majungilBasemapStyle,
@@ -13,7 +14,7 @@ test('배경 지도 대기 시간은 8초', () => {
 
 test('출처 표기는 접을 수 있게 두고 정보 페이지로 연결한다', () => {
   assert.equal(ATTRIBUTION_OPTIONS.compact, true)
-  assert.match(ATTRIBUTION_OPTIONS.customAttribution, /href="\/about"/)
+  assert.ok(ATTRIBUTION_OPTIONS.customAttribution.includes(`href="${PAGE.ABOUT}"`))
 })
 
 test('출처 위치: 3D 안내 화면은 오른쪽 위, 나머지는 오른쪽 아래', () => {
