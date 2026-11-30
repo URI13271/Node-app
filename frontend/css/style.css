@@ -287,6 +287,10 @@ html:has(.home-app), body:has(.home-app) { background: var(--bg); color: var(--f
 .home-footer > span { flex: 1; }
 .home-footer a { color: var(--muted); text-decoration: none; }
 .footer-brand { color: var(--fg) !important; font-size: 13px; font-weight: 700; text-decoration: none; }
+/* 처음 안내 접기 (js/pages/home.js 5번). 흐려지며 높이를 0 으로 줄여 아래 내용이 자연스럽게 올라온다 */
+.home-nav, .install-row { max-height: 160px; transition: opacity .45s ease, max-height .45s ease, margin .45s ease, padding .45s ease, border-width .45s ease; }
+.home-nav.is-collapsed, .install-row.is-collapsed { max-height: 0; min-height: 0; margin-top: 0; margin-bottom: 0; padding-top: 0; padding-bottom: 0;
+  border-width: 0; opacity: 0; overflow: hidden; pointer-events: none; }
 @media (max-width: 820px) {
   .home-hero { grid-template-columns: 1fr; gap: 40px; padding: 58px 0 60px; }
   .hero-copy { max-width: 650px; }
@@ -328,4 +332,4 @@ html:has(.home-app), body:has(.home-app) { background: var(--bg); color: var(--f
   .home-footer { gap: 10px; font-size: 11px; }
   .footer-brand { font-size: 12px; }
 }
-@media (prefers-reduced-motion: reduce) { .home-app .place-item { transition: none; } .home-app .place-item:hover { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .home-app .place-item, .home-nav, .install-row { transition: none; } .home-app .place-item:hover { transform: none; } }
