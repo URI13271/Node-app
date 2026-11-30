@@ -221,6 +221,48 @@ export function createBasemapWatch(onFallback, {
 /** CSS 변수 값 읽기. 지도 색은 css/style.css 토큰에서 가져온다. 예: cssVar('--entrance') */
 export const cssVar = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim()
 
+// Use provider vector data with our own palette and no provider icons.
+export function majungilBasemapStyle(_previous, next) {
+  const layers = (next.layers || []).flatMap((layer) => {
+    if (layer.id === 'natural_earth') return []
+    const themed = { ...layer }
+    const layout = { ...(layer.layout || {}) }
+    const paint = { ...(layer.paint || {}) }
+    const id = layer.id.toLowerCase()
+    const color = (token) => cssVar(token)
+
+    if (layer.type === 'background') paint['background-color'] = color('--map-ground')
+    if (layer.type === 'fill') {
+      const fill = id.includes('water') ? '--map-water'
+        : id.includes('building') ? '--map-bldg-flat'
+          : /park|landcover|cemetery|pitch|track/.test(id) ? '--map-grass' : '--map-ground'
+      paint['fill-color'] = color(fill)
+      delete paint['fill-pattern']
+      if ('fill-outline-color' in paint) paint['fill-outline-color'] = color('--map-road-edge')
+    }
+    if (layer.type === 'fill-extrusion') paint['fill-extrusion-color'] = color('--map-bldg')
+    if (layer.type === 'line') {
+      const line = id.includes('waterway') ? '--map-water'
+        : /casing|outline/.test(id) ? '--map-road-edge'
+          : id.includes('boundary') ? '--map-path' : '--map-road'
+      paint['line-color'] = color(line)
+    }
+    if (layer.type === 'symbol') {
+      delete layout['icon-image']
+      if (!layout['text-field']) return []
+      paint['text-color'] = color('--fg')
+      paint['text-halo-color'] = color('--surface')
+      paint['text-halo-width'] = 1.5
+    }
+    if (layer.layout) themed.layout = layout
+    themed.paint = paint
+    return [themed]
+  })
+  const style = { ...next, layers }
+  delete style.sprite
+  return style
+}
+
 /** 사용자가 "동작 줄이기"를 켰는가 (Node 테스트처럼 matchMedia 가 없으면 false) */
 const prefersReducedMotion = () =>
   typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -298,6 +340,7 @@ export function createMap(container, view = {}) {
     map = new maplibregl.Map({
       container,
       style: DEFAULT_BASEMAP_URL,
+      transformStyle: majungilBasemapStyle,
       ...DEFAULT_VIEW,
       ...cameraOf(view),
       attributionControl: false, // 기본 표기 대신 아래 AttributionControl(ATTRIBUTION_OPTIONS)

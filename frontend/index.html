@@ -3,29 +3,65 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#E0482B" />
-  <title>마중길</title>
+  <meta name="theme-color" content="#f6f5fa" />
+  <meta name="description" content="주차장부터 건물 입구까지, 마중길이 캠퍼스 도착을 안내합니다." />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="마중길" />
+  <title>마중길 — 도착부터 편안하게</title>
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" href="/majunggil.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" />
   <link rel="stylesheet" href="/css/style.css" />
 </head>
-<!-- F-01 검색/홈. 입력 300ms 디바운스 후 GET /api/v1/places?q= (API 명세서 6장) -->
 <body>
-  <div class="app">
-    <header class="topbar">
-      <b>마중길</b>
+  <div class="app home-app">
+    <header class="home-nav">
+      <a class="home-brand" href="/" aria-label="마중길 홈">
+        <span class="home-logo" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M7 29c7 0 7-18 14-18s7 18 12 18" /><circle cx="7" cy="29" r="3" /><circle cx="33" cy="29" r="4" /></svg></span>
+        <span><b>마중길</b><small>MAJUNGIL · CAMPUS GUIDE</small></span>
+      </a>
+      <nav aria-label="주요 메뉴"><a href="#places">장소 찾기</a><a href="/about">서비스 안내</a></nav>
     </header>
-    <h1>목적지 근처에서 어디로 들어갈지 미리 봅니다</h1>
-    <label class="search">
-      <span aria-hidden="true">⌕</span>
-      <input id="q" type="search" maxlength="50" placeholder="장소 이름으로 검색" aria-label="장소 검색" />
-    </label>
-    <p id="result-title" class="label" aria-live="polite">시연 장소</p>
-    <ul id="place-list" class="list"></ul>
-
-    <footer class="site-footer"><a href="/about">서비스 정보, 출처</a></footer>
-
+    <main>
+      <section class="home-hero" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <p class="home-eyebrow"><i></i> 캠퍼스 도착 안내</p>
+          <h1 id="hero-title">처음 가는 캠퍼스,<br /><em>도착까지 편안하게.</em></h1>
+          <p class="hero-description">주차장에 도착한 뒤 어디로 걸어가야 할지, 마중길이 입구까지 차근차근 안내해요.</p>
+          <label class="home-search"><span class="search-symbol" aria-hidden="true">⌕</span><input id="q" type="search" maxlength="50" placeholder="장소 이름으로 검색" aria-label="장소 검색" /><span class="search-key" aria-hidden="true">검색</span></label>
+          <p class="search-note">예: 중앙도서관, 학생회관</p>
+          <div class="install-row"><button id="install-app" class="install-button" type="button">앱으로 설치 <span aria-hidden="true">↗</span></button><p>홈 화면에 추가하면 앱처럼 바로 열 수 있어요.</p></div>
+        </div>
+        <div class="hero-visual">
+          <div class="map-art-frame">
+            <svg class="map-art" viewBox="0 0 560 460" role="img" aria-label="마중길이 직접 그린 캠퍼스 길 안내 일러스트">
+              <defs><pattern id="map-grid" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M28 0H0V28" fill="none" stroke="#bcb7d2" stroke-opacity=".2" /></pattern><linearGradient id="route-glow" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#56c8b5" /><stop offset="1" stop-color="#786cf0" /></linearGradient></defs>
+              <rect width="560" height="460" rx="26" fill="#f0eef8" /><rect width="560" height="460" rx="26" fill="url(#map-grid)" />
+              <path d="M-20 100C90 78 132 140 220 120s154-68 229-35 110 35 145 20M-20 390c96-40 174-25 240-72s112-52 174-23 114 21 186-12M104-20c12 97 61 112 63 197s-47 142-32 314M424-20c-32 92-14 143 22 200s22 144-28 310" fill="none" stroke="#dedbea" stroke-width="34" stroke-linecap="round" />
+              <path d="M-20 100C90 78 132 140 220 120s154-68 229-35 110 35 145 20M-20 390c96-40 174-25 240-72s112-52 174-23 114 21 186-12" fill="none" stroke="#fffefa" stroke-width="23" stroke-linecap="round" />
+              <path d="M104-20c12 97 61 112 63 197s-47 142-32 314M424-20c-32 92-14 143 22 200s22 144-28 310" fill="none" stroke="#fffefa" stroke-width="18" stroke-linecap="round" />
+              <g fill="#d5d0e8" stroke="#fff" stroke-width="4"><rect x="211" y="38" width="66" height="48" rx="12" transform="rotate(-8 211 38)" /><rect x="306" y="62" width="70" height="48" rx="12" transform="rotate(8 306 62)" /><rect x="190" y="244" width="91" height="54" rx="14" transform="rotate(5 190 244)" /><rect x="352" y="201" width="77" height="56" rx="14" transform="rotate(-7 352 201)" /><rect x="63" y="304" width="65" height="44" rx="12" transform="rotate(-10 63 304)" /></g>
+              <g fill="#dcebd9"><path d="M30 44c27-24 63-18 75 5s-13 44-40 40S7 67 30 44Z" /><path d="M449 111c31-28 69-12 71 17s-22 43-48 35-47-31-23-52Z" /><path d="M286 355c25-31 65-24 70 3s-17 47-44 43-45-21-26-46Z" /></g>
+              <path d="M94 333C146 334 152 289 201 277s66 25 97 15 42-60 83-64 60 28 96 1" fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round" /><path d="M94 333C146 334 152 289 201 277s66 25 97 15 42-60 83-64 60 28 96 1" fill="none" stroke="url(#route-glow)" stroke-width="7" stroke-linecap="round" />
+              <g fill="#fff" stroke="#786cf0" stroke-width="4"><circle cx="94" cy="333" r="11" /><circle cx="201" cy="277" r="9" /><circle cx="298" cy="292" r="9" /><circle cx="381" cy="228" r="9" /></g><circle cx="470" cy="229" r="20" fill="#786cf0" fill-opacity=".14" /><circle cx="470" cy="229" r="11" fill="#786cf0" stroke="#fff" stroke-width="5" />
+              <g fill="#665f7c" font-family="sans-serif" font-size="13" font-weight="600"><text x="215" y="68">도서관</text><text x="311" y="91">강의동</text><text x="357" y="234">목적지</text></g>
+            </svg>
+            <span class="map-art-badge">✦ 우리만의 캠퍼스 길</span>
+            <div class="route-glass-card"><span class="route-card-icon" aria-hidden="true">↗</span><span><small>도착 경로 미리보기</small><b>주차장 <i>→</i> 건물 입구</b></span><span class="route-time">3D 안내</span></div>
+            <span class="map-coordinate" aria-hidden="true">35°09′N · 128°06′E</span>
+          </div>
+          <p class="visual-caption">낯선 길도, 한 걸음씩 또렷하게.</p>
+        </div>
+      </section>
+      <section id="places" class="home-places" aria-labelledby="places-title">
+        <div class="places-heading"><div><p class="home-eyebrow">YOUR DESTINATION</p><h2 id="places-title">어디로 가시나요?</h2></div><p>목적지를 선택하면 주차장에서 입구까지 이어지는 길을 볼 수 있어요.</p></div>
+        <div class="places-panel"><div class="results-heading"><span id="result-title" aria-live="polite">추천 장소</span><span class="results-mark" aria-hidden="true">마중길 안내</span></div><ul id="place-list" class="place-grid"></ul></div>
+      </section>
+    </main>
+    <footer class="home-footer"><a class="footer-brand" href="/">마중길</a><span>처음부터 도착까지, 길을 잇다</span><a href="/about">서비스 정보 · 지도 출처</a></footer>
   </div>
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
   <script type="module" src="/js/pages/home.js"></script>
+  <script type="module" src="/js/pwa.js"></script>
 </body>
 </html>

@@ -1,0 +1,21 @@
+{
+  "id": "/",
+  "name": "마중길 캠퍼스 안내",
+  "short_name": "마중길",
+  "description": "주차장부터 건물 입구까지, 캠퍼스 도착을 안내합니다.",
+  "lang": "ko-KR",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f6f5fa",
+  "theme_color": "#f6f5fa",
+  "categories": ["navigation", "travel"],
+  "icons": [
+    {
+      "src": "/majunggil.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
