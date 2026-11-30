@@ -221,6 +221,56 @@ export function createBasemapWatch(onFallback, {
 /** CSS 변수 값 읽기. 지도 색은 css/style.css 토큰에서 가져온다. 예: cssVar('--entrance') */
 export const cssVar = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim()
 
+/**
+ * 배경 지도(OpenFreeMap) 스타일을 마중길 색으로 바꾼다. 데이터는 그대로 쓰고 색만 css/style.css 토큰으로 칠한다.
+ * 공급자 아이콘(sprite)과 저해상도 세계 지도(natural_earth)는 빼고, 글자가 있는 라벨만 남긴다.
+ * createMap 에서 setStyle(..., { transformStyle }) 로 넘긴다. 생성자 옵션으로 넘기면 MapLibre 4.7.1 은 무시한다.
+ * 다크 모드는 지도를 만들 때의 색을 쓴다 (만든 뒤 바꾸면 새로고침해야 반영)
+ * @param {object | undefined} _previous  바꾸기 전 스타일 (쓰지 않음)
+ * @param {object} next  공급자가 준 스타일 JSON
+ * @param {(token: string) => string} [color]  토큰 이름 → 색. 테스트에서 바꿔 넣는다
+ * @returns {object} 색을 바꾼 새 스타일 (원본은 고치지 않는다)
+ */
+export function majungilBasemapStyle(_previous, next, color = cssVar) {
+  const layers = (next.layers || []).flatMap((layer) => {
+    if (layer.id === 'natural_earth') return []
+    const themed = { ...layer }
+    const layout = { ...(layer.layout || {}) }
+    const paint = { ...(layer.paint || {}) }
+    const id = layer.id.toLowerCase()
+
+    if (layer.type === 'background') paint['background-color'] = color('--map-ground')
+    if (layer.type === 'fill') {
+      const fill = id.includes('water') ? '--map-water'
+        : id.includes('building') ? '--map-bldg-flat'
+          : /park|landcover|cemetery|pitch|track/.test(id) ? '--map-grass' : '--map-ground'
+      paint['fill-color'] = color(fill)
+      delete paint['fill-pattern']
+      if ('fill-outline-color' in paint) paint['fill-outline-color'] = color('--map-road-edge')
+    }
+    if (layer.type === 'fill-extrusion') paint['fill-extrusion-color'] = color('--map-bldg')
+    if (layer.type === 'line') {
+      const line = id.includes('waterway') ? '--map-water'
+        : /casing|outline/.test(id) ? '--map-road-edge'
+          : id.includes('boundary') ? '--map-path' : '--map-road'
+      paint['line-color'] = color(line)
+    }
+    if (layer.type === 'symbol') {
+      delete layout['icon-image']
+      if (!layout['text-field']) return []
+      paint['text-color'] = color('--fg')
+      paint['text-halo-color'] = color('--surface')
+      paint['text-halo-width'] = 1.5
+    }
+    if (layer.layout) themed.layout = layout
+    themed.paint = paint
+    return [themed]
+  })
+  const style = { ...next, layers }
+  delete style.sprite
+  return style
+}
+
 /** 사용자가 "동작 줄이기"를 켰는가 (Node 테스트처럼 matchMedia 가 없으면 false) */
 const prefersReducedMotion = () =>
   typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -297,7 +347,6 @@ export function createMap(container, view = {}) {
   try {
     map = new maplibregl.Map({
       container,
-      style: DEFAULT_BASEMAP_URL,
       ...DEFAULT_VIEW,
       ...cameraOf(view),
       attributionControl: false, // 기본 표기 대신 아래 AttributionControl(ATTRIBUTION_OPTIONS)
@@ -307,6 +356,8 @@ export function createMap(container, view = {}) {
     showMapNotice(container, '이 기기에서는 3D 지도를 표시할 수 없습니다. 안내 문장을 따라 이동하세요.')
     return null
   }
+  // 배경 지도는 생성 뒤에 넣는다. transformStyle 은 setStyle 옵션으로만 동작한다 (생성자 옵션은 무시됨)
+  map.setStyle(DEFAULT_BASEMAP_URL, { transformStyle: majungilBasemapStyle })
   lastDraw.set(map, {})
   map.on('style.load', () => {
     styleReady.add(map)

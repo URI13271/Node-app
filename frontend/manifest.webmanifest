@@ -1,0 +1,42 @@
+{
+  "id": "/",
+  "name": "마중길 캠퍼스 안내",
+  "short_name": "마중길",
+  "description": "주차장부터 건물 입구까지, 캠퍼스 도착을 안내합니다.",
+  "lang": "ko-KR",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f4f3f8",
+  "theme_color": "#f4f3f8",
+  "categories": [
+    "navigation",
+    "travel"
+  ],
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/majunggil.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

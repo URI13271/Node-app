@@ -11,7 +11,7 @@ let seq = 0 // 늦게 도착한 옛 응답을 버리려고 요청마다 번호�
 
 // 2. 그리기
 function renderItems(q, data) {
-  title.textContent = q ? `검색 결과 ${data.total}곳` : '시연 장소'
+  title.textContent = q ? `검색 결과 ${data.total}곳` : '추천 장소'
   list.innerHTML = data.items.length
     ? data.items.map((p) => `<li><a class="card place-item" href="/place?id=${p.id}">
         <b>${escapeHtml(p.name)}</b> <span class="chip">${escapeHtml(CATEGORY_LABEL[p.category] || '기타')}</span></a></li>`).join('')
@@ -36,7 +36,7 @@ async function search(q) {
 const searchLater = debounce((q) => search(q), 300)
 input.addEventListener('input', () => {
   const q = input.value.trim()
-  title.textContent = q ? '검색 중…' : '시연 장소'
+  title.textContent = q ? '검색 중…' : '추천 장소'
   searchLater(q)
 })
 
