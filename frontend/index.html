@@ -3,16 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#f6f5fa" />
+  <meta name="theme-color" content="#f4f3f8" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#11101a" media="(prefers-color-scheme: dark)" />
   <meta name="description" content="주차장부터 건물 입구까지, 마중길이 캠퍼스 도착을 안내합니다." />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="마중길" />
   <title>마중길 — 도착부터 편안하게</title>
   <link rel="manifest" href="/manifest.webmanifest" />
   <link rel="icon" href="/majunggil.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" />
   <link rel="stylesheet" href="/css/style.css" />
 </head>
+<!-- F-01 검색/홈. 입력 300ms 디바운스 후 GET /api/v1/places?q= (API 명세서 6장). 앱 설치는 js/pwa.js, sw.js -->
 <body>
   <div class="app home-app">
     <header class="home-nav">

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import {
   BASEMAP_TIMEOUT_MS, TILE_ERROR_LIMIT, TILE_ERROR_WINDOW_MS, ATTRIBUTION_OPTIONS, CONTEXT_ATTRIBUTION, attributionPosition,
-  createBasemapWatch, isBasemapError, decodeCampusContext, campusContextStyle, flyTo,
+  createBasemapWatch, isBasemapError, decodeCampusContext, campusContextStyle, flyTo, majungilBasemapStyle,
 } from '../js/map.js'
 
 test('배경 지도 대기 시간은 8초', () => {
@@ -192,6 +192,38 @@ test('대체 지도 스타일: 소스, 레이어 id 는 lm- 로 시작하고 출
   assert.equal(style.layers[0].paint['background-color'], 'color(--map-ground)')
 })
 
+test('배경 지도 색 바꾸기: 토큰 색으로 칠하고 공급자 아이콘, natural_earth, 아이콘만 있는 라벨은 뺀다', () => {
+  const next = {
+    version: 8, sprite: 'https://tiles.openfreemap.org/sprites/ofm_f384/ofm', sources: {},
+    layers: [
+      { id: 'background', type: 'background', paint: { 'background-color': '#fff' } },
+      { id: 'natural_earth', type: 'raster', source: 'ne2_shaded' },
+      { id: 'water', type: 'fill', paint: { 'fill-color': '#00f' } },
+      { id: 'park', type: 'fill', paint: { 'fill-color': '#0f0', 'fill-pattern': 'wetland' } },
+      { id: 'building-3d', type: 'fill-extrusion', paint: { 'fill-extrusion-color': '#888' } },
+      { id: 'road_minor_casing', type: 'line', paint: { 'line-color': '#999' } },
+      { id: 'road_minor', type: 'line', paint: { 'line-color': '#eee' } },
+      { id: 'poi_r1', type: 'symbol', layout: { 'icon-image': 'cafe', 'text-field': '{name}' }, paint: {} },
+      { id: 'highway-shield', type: 'symbol', layout: { 'icon-image': 'shield' }, paint: {} },
+    ],
+  }
+  const style = majungilBasemapStyle(undefined, next, (name) => `color(${name})`)
+  const byId = Object.fromEntries(style.layers.map((l) => [l.id, l]))
+  assert.equal(style.sprite, undefined)
+  assert.deepEqual(Object.keys(byId), ['background', 'water', 'park', 'building-3d', 'road_minor_casing', 'road_minor', 'poi_r1'])
+  assert.equal(byId.background.paint['background-color'], 'color(--map-ground)')
+  assert.equal(byId.water.paint['fill-color'], 'color(--map-water)')
+  assert.equal(byId.park.paint['fill-color'], 'color(--map-grass)')
+  assert.equal(byId.park.paint['fill-pattern'], undefined)
+  assert.equal(byId['building-3d'].paint['fill-extrusion-color'], 'color(--map-bldg)')
+  assert.equal(byId.road_minor_casing.paint['line-color'], 'color(--map-road-edge)')
+  assert.equal(byId.road_minor.paint['line-color'], 'color(--map-road)')
+  assert.equal(byId.poi_r1.layout['icon-image'], undefined)
+  assert.equal(byId.poi_r1.layout['text-field'], '{name}')
+  assert.equal(next.layers[0].paint['background-color'], '#fff', '원본 스타일은 고치지 않는다')
+  assert.ok(next.sprite, '원본 sprite 도 그대로')
+})
+
 test('flyTo: 동작 줄이기를 켜면 jumpTo, 아니면 flyTo. 빈 칸은 넘기지 않는다', () => {
   const calls = []
   const map = { flyTo: (v) => calls.push(['fly', v]), jumpTo: (v) => calls.push(['jump', v]) }
@@ -218,6 +250,7 @@ test('drawRoute, drawBuildings: 스타일 준비 전에는 기록만 하고 styl
     once(event, fn) { this.on(event, fn) }
     emit(event) { for (const fn of this.handlers[event] || []) fn({}) }
     addControl() {}
+    setStyle(style, options) { this.styleArgs = [style, options] }
     isStyleLoaded() { return false } // 타일을 받는 중에는 false 다. 이 값에 기대지 않아야 한다
     getSource(id) { return this.sources[id] }
     addSource(id, spec) { this.sources[id] = { data: spec.data, attribution: spec.attribution, setData(d) { this.data = d; calls.push(['setData', id]) } } }
@@ -229,6 +262,7 @@ test('drawRoute, drawBuildings: 스타일 준비 전에는 기록만 하고 styl
   globalThis.getComputedStyle = () => ({ getPropertyValue: () => '#000' })
   try {
     const map = createMap({ classList: { contains: () => false } })
+    assert.equal(map.styleArgs[1].transformStyle, majungilBasemapStyle, '배경 지도 색 바꾸기는 setStyle 옵션으로 넘긴다')
     const route = { path: { type: 'LineString', coordinates: [[128.1, 35.15], [128.101, 35.15], [128.102, 35.15]] } }
 
     drawRoute(map, route, 0.5)

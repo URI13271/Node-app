@@ -28,7 +28,9 @@ python -m http.server 8000
 
 ## 앱으로 설치
 
-HTTPS 또는 localhost에서 홈 화면의 “앱으로 설치”를 누르거나 브라우저 메뉴에서 설치를 선택한다. 서비스 워커는 홈 화면과 프론트 정적 파일을 캐시한다. 장소 API는 오프라인에서 사용할 수 없다.
+HTTPS 또는 localhost에서 홈 화면의 “앱으로 설치”를 누르거나 브라우저 메뉴에서 설치를 선택한다. 서비스 워커(`sw.js`)는 항상 네트워크를 먼저 쓰고, 인터넷이 끊겼을 때만 저장해 둔 홈 화면을 보여 준다. 장소 API와 장소 상세, 3D 안내, 관리자 화면은 오프라인에서 쓸 수 없다.
+
+서비스 워커가 캐시하는 파일 목록(`SHELL`)을 바꾸면 `sw.js`의 `CACHE` 이름 숫자를 올린다. 개발 중 옛 화면이 보이면 개발자 도구 Application 탭에서 서비스 워커를 해제(Unregister)한다.
 
 ## 파일
 
@@ -40,6 +42,8 @@ HTTPS 또는 localhost에서 홈 화면의 “앱으로 설치”를 누르거�
 | `admin.html` + `js/pages/admin.js` | 관리자 문장 작성 (F-06, N-04) |
 | `404.html` | 없는 주소 |
 | `about.html` | 서비스 정보, 출처 전체 목록 (정적, 스크립트 없음). 홈과 장소 상세 아래 링크, 지도 출처의 "출처 전체" 링크로 들어온다 |
+| `js/pwa.js`, `sw.js`, `manifest.webmanifest` | 앱으로 설치 (홈 화면). 서비스 워커 등록, 설치 버튼, 오프라인 홈 화면 |
+| `majunggil.svg`, `icons/` | 앱 아이콘. `icons/icon-maskable.svg`는 마스크용 PNG의 원본 |
 | `css/style.css` | 공용 스타일. 색은 맨 위 변수(`--accent` 등)만 쓴다 |
 | `js/api.js` | 서버 API 호출 (구현됨). 화면 파일은 fetch 를 직접 쓰지 않고 여기 함수만 부른다 |
 | `js/mock.js`, `mock/` | 가짜 응답. 백엔드가 완성되면 지운다 |
@@ -63,7 +67,7 @@ Node.js 20 이상이 있으면 `frontend` 폴더에서 `npm test`를 실행한�
 |---|---|---|
 | 오류 형식 | 서버 오류는 항상 `{"error": {code, message, request_id, details}}`. 입력 오류도 400 `INVALID_INPUT` | api.js 가 한 가지 형식만 다루면 된다 |
 | 도보 경로 캐시 | `If-None-Match`, 304 를 JS 에서 다루지 않는다. 브라우저 캐시에 맡긴다. 관리자 편집만 `cache: 'no-store'` | 서버가 `no-cache` + ETag 를 보내므로 브라우저가 알아서 재검증한다 |
-| 파일 캐시 | 서버가 모든 화면 파일에 `Cache-Control: no-cache` 를 붙인다 | 배포 직후 옛 JS 와 새 JS 가 섞이지 않게 |
+| 파일 캐시 | 서버가 모든 화면 파일에 `Cache-Control: no-cache` 를 붙인다. 서비스 워커도 네트워크를 먼저 쓴다 | 배포 직후 옛 JS 와 새 JS 가 섞이지 않게 |
 | 보안 정책(CSP) | 서버가 HTML 에 붙인다 (`backend/app/frontend.py`). 허용: 자기 주소, Google Fonts, tiles.openfreemap.org, worker 는 blob:. 개발 중에는 Report-Only (막지 않고 기록만) | 아래 "CSP 운영" |
 | 화면 오류 | 잡지 못한 오류는 `util.js` 가 알림으로 띄운다 | 흰 화면 대신 안내 |
 | 경로 버전 `updated_at` | 받은 문자열 그대로 `expected_updated_at` 에 넣는다. `new Date()` 금지 | 마이크로초가 잘려 항상 409 |
