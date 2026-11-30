@@ -8,6 +8,7 @@ import { $, CATEGORY_LABEL, debounce, escapeHtml, loadErrorMessage } from '../ut
 const input = $('#q')
 const list = $('#place-list')
 const title = $('#result-title')
+const app = $('.home-app')
 let seq = 0 // 늦게 도착한 옛 응답을 버리려고 요청마다 번호를 붙인다
 
 // 2. 그리기
@@ -38,6 +39,7 @@ const searchLater = debounce((q) => search(q), 300)
 input.addEventListener('input', () => {
   const q = input.value.trim()
   title.textContent = q ? '검색 중…' : '추천 장소'
+  if (q) app.classList.add('is-searching') // 한 번 검색하면 검색어를 지워도 유지한다. 세로 배치에서는 경로 그림(.hero-visual)을 숨긴다 (css/style.css)
   searchLater(q)
 })
 
