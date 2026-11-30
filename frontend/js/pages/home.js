@@ -1,6 +1,7 @@
 // index.html (F-01 검색/홈). 입력 300ms 멈춘 뒤 GET /places?q= (API 명세서 6장)
 // 상태 4가지: 검색어 없음(시연 장소 전체) / 검색 중 / 0건 / 결과 있음. 제목 줄(#result-title)은 aria-live 라 낭독기가 읽는다
 import { getPlaces } from '../api.js'
+import { placeUrl } from '../routes.js'
 import { $, CATEGORY_LABEL, debounce, escapeHtml, loadErrorMessage } from '../util.js'
 
 // 1. 요소, 화면 상태
@@ -13,7 +14,7 @@ let seq = 0 // 늦게 도착한 옛 응답을 버리려고 요청마다 번호�
 function renderItems(q, data) {
   title.textContent = q ? `검색 결과 ${data.total}곳` : '추천 장소'
   list.innerHTML = data.items.length
-    ? data.items.map((p) => `<li><a class="card place-item" href="/place?id=${p.id}">
+    ? data.items.map((p) => `<li><a class="card place-item" href="${placeUrl(p.id)}">
         <b>${escapeHtml(p.name)}</b> <span class="chip">${escapeHtml(CATEGORY_LABEL[p.category] || '기타')}</span></a></li>`).join('')
     : `<li class="empty">“${escapeHtml(q)}”에 대한 결과가 없어요. 이름 일부만 넣어 보세요.</li>`
 }

@@ -3,6 +3,7 @@
 import { getBuildings, getPlace, getWalkRoutes } from '../api.js'
 import { createMap, drawBuildings, drawMarkers, flyTo, renderLegend } from '../map.js'
 import { checkArrival, clearTrip, loadTrip, naviLinks, saveTrip } from '../navi.js'
+import { PAGE, guideUrl } from '../routes.js'
 import { $, CATEGORY_LABEL, escapeHtml, loadErrorMessage, param } from '../util.js'
 
 // 1. 주소 값, 화면 상태
@@ -22,11 +23,9 @@ function routeForParking(parkingLotId) {
 }
 
 /** 3D 안내 주소. start: true 면 개요를 건너뛰고 1단계부터 (도착 판정 뒤) */
-function guideUrl(route, { start = false } = {}) {
+function routeGuideUrl(route, { start = false } = {}) {
   if (!route) return '#'
-  const query = new URLSearchParams({ id: String(placeId), parking_lot_id: String(route.parking_lot_id), route: String(route.id) })
-  if (start) query.set('start', '1')
-  return `/guide?${query}`
+  return guideUrl({ placeId, parkingLotId: route.parking_lot_id, routeId: route.id, start })
 }
 
 /**
@@ -66,7 +65,7 @@ function renderPlace() {
       <div class="parking-heading"><b>${escapeHtml(lot.name)}</b>${lot.id === place.navigation_target?.parking_lot_id ? '<span class="chip">내비 목적지</span>' : ''}</div>
       ${details ? `<p class="parking-detail">${details}</p>` : ''}
       ${routeCount
-        ? `<a class="btn btn-sm parking-route" href="${guideUrl(route)}">입구까지 3D 안내${routeCount > 1 ? ` · 경로 ${routeCount}개` : ''}</a>`
+        ? `<a class="btn btn-sm parking-route" href="${routeGuideUrl(route)}">입구까지 3D 안내${routeCount > 1 ? ` · 경로 ${routeCount}개` : ''}</a>`
         : '<p class="parking-route-empty">입구까지 도보 경로를 준비 중입니다.</p>'}
     </li>`
   }).join('') : '<li class="empty">등록된 주차장이 없습니다.</li>'
@@ -77,7 +76,7 @@ function renderPlace() {
   const route = preferred || state.routes[0] || null
   const guideButton = $('#btn-guide')
   const unavailable = state.routes.length === 0
-  guideButton.href = guideUrl(route)
+  guideButton.href = routeGuideUrl(route)
   guideButton.setAttribute('aria-disabled', String(unavailable))
   $('#route-notice').hidden = !unavailable
 }
@@ -131,7 +130,7 @@ function finishTrip() {
   const route = destinationRoute(state.trip?.parkingLotId)
   clearTrip()
   state.trip = null
-  if (route) location.href = guideUrl(route, { start: true })
+  if (route) location.href = routeGuideUrl(route, { start: true })
   else {
     arrivalBox.innerHTML = '<p>주차장 도착을 확인했습니다. 이 주차장부터 안내하는 도보 경로는 아직 준비되지 않았습니다.</p>'
     arrivalBox.hidden = false
@@ -185,7 +184,7 @@ async function load() {
   ])
   if (placeResult.status === 'rejected') {
     const error = placeResult.reason
-    placeInfo.innerHTML = `<div class="notice" role="status"><p>${escapeHtml(loadErrorMessage(error))}</p><a class="btn btn-sm" href="/">홈으로</a></div>`
+    placeInfo.innerHTML = `<div class="notice" role="status"><p>${escapeHtml(loadErrorMessage(error))}</p><a class="btn btn-sm" href="${PAGE.HOME}">홈으로</a></div>`
     $('#btn-guide').setAttribute('aria-disabled', 'true')
     $('#btn-navi').disabled = true
     return
