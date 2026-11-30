@@ -240,7 +240,7 @@ html:has(.home-app), body:has(.home-app) { background: var(--bg); color: var(--f
 .home-search input::placeholder { color: var(--muted-2); }
 .search-key { padding: 8px 12px; border-radius: 11px; background: var(--accent-soft); color: var(--accent); font-size: 11px; font-weight: 700; }
 .search-note { margin: 9px 0 0 5px; color: var(--muted); font-size: 11px; }
-.install-row { display: flex; align-items: center; gap: 13px; margin-top: 27px; }
+.install-row { display: flex; align-items: center; gap: 13px; margin: 12px 4px 0; } /* 상단 바 바로 아래 */
 .install-row p { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.5; }
 .install-button { min-height: 42px; padding: 0 14px; border: 1px solid rgba(113,102,232,.2); border-radius: 13px; background: var(--glass); color: var(--accent); font: 600 12px var(--font); cursor: pointer; }
 .install-button span { margin-left: 7px; font-size: 15px; }
@@ -280,6 +280,9 @@ html:has(.home-app), body:has(.home-app) { background: var(--bg); color: var(--f
 .home-app .place-item .chip { flex: 0 0 auto; padding: 4px 8px; border-color: var(--line); background: var(--surface-2); color: var(--muted); font-size: 11px; }
 .home-app .place-item::after { content: '↗'; color: var(--muted-2); font-size: 16px; }
 .place-grid .empty { grid-column: 1 / -1; padding: 15px 3px; color: var(--muted); font-size: 13px; }
+/* 푸터를 항상 화면 맨 아래에: 내용이 짧으면(검색 중, 결과 0건) main 이 남은 높이를 채워 푸터를 바닥으로 민다 */
+.home-app { display: flex; flex-direction: column; min-height: 100dvh; }
+.home-app > main { flex: 1 0 auto; }
 .home-footer { display: flex; align-items: center; gap: 18px; min-height: 67px; margin-top: 29px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; }
 .home-footer > span { flex: 1; }
 .home-footer a { color: var(--muted); text-decoration: none; }
@@ -304,7 +307,7 @@ html:has(.home-app), body:has(.home-app) { background: var(--bg); color: var(--f
   .hero-description { margin: 15px 0 21px; font-size: 13px; }
   .home-search { min-height: 57px; padding-left: 14px; }
   .home-search input { font-size: 14px; }
-  .install-row { align-items: flex-start; margin-top: 21px; }
+  .install-row { margin: 10px 2px 0; }
   .map-art-frame { padding: 7px; border-radius: 24px; transform: none; }
   .map-art { border-radius: 18px; }
   .map-art-badge { top: 17px; left: 16px; padding: 7px 9px; font-size: 10px; }
