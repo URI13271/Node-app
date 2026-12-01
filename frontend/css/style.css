@@ -76,6 +76,9 @@ h2 { font-size: 15px; margin: 0 0 8px; }
 .actions > * { flex: 1; }
 .topbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .topbar.overlay { position: absolute; top: calc(12px + env(safe-area-inset-top, 0px)); left: 12px; right: 12px; z-index: 10; }
+/* 지도 위에 겹친 상단 줄은 투명한 빈 곳이 지도 컨트롤(나침반)을 덮지 않게 클릭을 통과시키고, 안의 버튼만 누를 수 있게 한다 */
+.topbar.overlay { pointer-events: none; }
+.topbar.overlay > * { pointer-events: auto; }
 .search { display: flex; align-items: center; gap: 8px; padding: 4px 14px; border: 1.5px solid var(--fg); border-radius: 16px; }
 .search input { flex: 1; min-width: 0; padding: 10px 0; border: 0; outline: none; background: transparent; color: var(--fg); font: 16px var(--font); }
 .sheet { position: fixed; inset: 0; z-index: 30; display: flex; align-items: flex-end; background: rgba(0, 0, 0, .45); }

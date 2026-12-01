@@ -306,3 +306,22 @@ test('collapseAttribution: 펼쳐진 compact 출처 표기만 접는다', async 
   assert.equal(collapseAttribution(box(false)), false)
   assert.equal(collapseAttribution(null), false)
 })
+
+test('나침반: 내려다보는 중에 누르면 기본 시점으로, 그 밖에는 내려다보기(MapLibre 기본)', async () => {
+  const { compassAction, isTopDownView } = await import('../js/map.js')
+  const home = { center: [128.0994, 35.1532], zoom: 17.5, bearing: 168.2, pitch: 60 }
+  const topDown = { center: [128.0994, 35.1532], zoom: 17.5, bearing: 0, pitch: 0 }
+
+  assert.equal(isTopDownView(topDown), true)
+  assert.equal(isTopDownView({ bearing: 359.8, pitch: 0.2 }), true, '359.8도는 북쪽과 0.2도 차이')
+  assert.equal(isTopDownView({ bearing: -0.3, pitch: 0 }), true)
+  assert.equal(isTopDownView(home), false)
+  assert.equal(isTopDownView(null), false)
+
+  assert.equal(compassAction(home, home), 'reset', '기본 시점에서 누르면 내려다보기')
+  assert.equal(compassAction({ ...home, bearing: 40 }, home), 'reset', '손으로 돌린 시점에서 누르면 내려다보기')
+  assert.equal(compassAction(topDown, home), 'restore', '내려다보는 중에 누르면 기본 시점으로')
+  assert.equal(compassAction({ ...topDown, center: [128.1, 35.15] }, home), 'restore', '내려다본 채 지도를 옮겨도 기본 시점으로')
+  assert.equal(compassAction(topDown, null), 'reset', '기본 시점이 없으면 MapLibre 기본 동작')
+  assert.equal(compassAction(topDown, topDown), 'reset', '기본 시점이 원래 내려다보기면 되돌릴 것이 없다')
+})
