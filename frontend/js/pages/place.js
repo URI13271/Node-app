@@ -136,6 +136,10 @@ function closeNaviSheet() {
 //   - far          → 남은 거리 + [주차장에 도착했어요] 버튼
 //   - unavailable  → 위치를 못 받음 (권한 거부, 실내, GPS 불안정) + [주차장에 도착했어요] 버튼
 // [주차장에 도착했어요] 는 위치 확인 없이 arrived 와 같게 진행한다. 시연 중 실내나 GPS 가 불안정해도 막히지 않게 (N-03)
+// 언제 확인하나: 화면을 처음 불러올 때 + 화면이 다시 보일 때(visibilitychange, 뒤로 가기 캐시 pageshow).
+//   휴대폰은 내비 앱에서 돌아와도 페이지를 다시 불러오지 않고 떠나기 전 화면을 그대로 보여 주므로, 로드 때만 보면 안 뜬다.
+// 안내는 화면 아래에 떠 있는 카드(#arrival-check.arrival-overlay)다. [닫기 ×] 는 이번에만 숨기고(다시 돌아오면 또 뜸),
+//   [아직 안 갔어요] 는 여행 기록을 지운다 (앱을 잘못 눌렀거나 PC 에서 시험한 뒤 6시간 동안 계속 뜨지 않게)
 
 /** 도착한 주차장의 경로. 없으면 첫 경로 */
 function destinationRoute(parkingLotId) {
@@ -149,29 +153,45 @@ function finishTrip() {
   state.trip = null
   if (route) location.href = routeGuideUrl(route, { start: true })
   else {
-    arrivalBox.innerHTML = '<p>주차장 도착을 확인했습니다. 이 주차장부터 안내하는 도보 경로는 아직 준비되지 않았습니다.</p>'
-    arrivalBox.hidden = false
+    renderArrivalMessage('주차장 도착을 확인했습니다. 이 주차장부터 안내하는 도보 경로는 아직 준비되지 않았습니다.', 'none')
   }
 }
 
-function renderArrivalMessage(message, actions = true) {
-  arrivalBox.innerHTML = `<p>${escapeHtml(message)}</p>${actions ? `<div class="actions"><button class="btn" data-action="check-arrival">다시 확인</button><button class="btn btn-primary" data-action="arrived-manually">주차장에 도착했어요</button></div>` : ''}`
+const ARRIVAL_ACTIONS = {
+  // 처음 안내: 여행 기록 지우기 / 위치 확인
+  ask: '<button class="btn" data-action="dismiss-trip">아직 안 갔어요</button><button class="btn btn-primary" data-action="check-arrival">현재 위치로 확인</button>',
+  // 멀거나 위치를 못 받음: 다시 확인 / 위치 없이 진행
+  retry: '<button class="btn" data-action="check-arrival">다시 확인</button><button class="btn btn-primary" data-action="arrived-manually">주차장에 도착했어요</button>',
+  none: '',
+}
+
+/** 화면 아래 도착 안내 카드. actions: ARRIVAL_ACTIONS 의 키 */
+function renderArrivalMessage(message, actions = 'retry') {
+  const buttons = ARRIVAL_ACTIONS[actions] || ''
+  arrivalBox.innerHTML = `<div class="arrival-head"><p>${escapeHtml(message)}</p>`
+    + '<button class="arrival-close" data-action="close-arrival" aria-label="안내 닫기">×</button></div>'
+    + (buttons ? `<div class="actions">${buttons}</div>` : '')
   arrivalBox.hidden = false
 }
 
-/** 이 장소로 떠났던 여행이 있으면 "돌아오셨나요?" 안내. 처음에는 위치 확인 버튼만 보여 준다 */
+function hideArrival() {
+  arrivalBox.hidden = true
+  arrivalBox.innerHTML = ''
+}
+
+/** 이 장소로 떠났던 여행이 있으면 "돌아오셨나요?" 안내. 이미 떠 있으면(위치 확인 중 등) 그대로 둔다 */
 function showTripReturn() {
   const trip = loadTrip()
   if (!trip || Number(trip.placeId) !== placeId) return
+  if (!arrivalBox.hidden) return
   state.trip = trip
-  renderArrivalMessage('내비 앱에서 돌아오셨나요? 주차장에 도착했는지 확인해 보세요.', false)
-  arrivalBox.insertAdjacentHTML('beforeend', '<div class="actions"><button class="btn btn-primary" data-action="check-arrival">현재 위치로 확인</button></div>')
+  renderArrivalMessage('내비 앱에서 돌아오셨나요? 주차장에 도착했는지 확인해 보세요.', 'ask')
 }
 
 /** 버튼을 누른 순간에만 위치를 한 번 받는다. 위치는 서버로 보내지 않는다 (ADR-006) */
 async function checkArrivalNow() {
   if (!state.place?.navigation_target) return
-  renderArrivalMessage('현재 위치를 확인하고 있습니다.', false)
+  renderArrivalMessage('현재 위치를 확인하고 있습니다.', 'none')
   const result = await checkArrival(state.place.navigation_target, state.place.arrival_radius_m)
   if (result.kind === 'arrived') {
     finishTrip()
@@ -232,6 +252,7 @@ function bind() {
     // 앱으로 떠나기 직전에 여행을 저장한다 (돌아오면 도착 판정)
     if (link && state.place?.navigation_target) {
       saveTrip({ placeId, parkingLotId: state.place.navigation_target.parking_lot_id })
+      naviSheet.hidden = true // 돌아왔을 때 시트 대신 도착 안내가 보이게 (링크 이동은 막지 않는다)
     }
   })
   document.addEventListener('keydown', (event) => {
@@ -240,6 +261,19 @@ function bind() {
   arrivalBox.addEventListener('click', (event) => {
     if (event.target.closest('[data-action="check-arrival"]')) checkArrivalNow()
     if (event.target.closest('[data-action="arrived-manually"]')) finishTrip()
+    if (event.target.closest('[data-action="close-arrival"]')) hideArrival()
+    if (event.target.closest('[data-action="dismiss-trip"]')) {
+      clearTrip()
+      state.trip = null
+      hideArrival()
+    }
+  })
+  // 내비 앱에서 돌아와 화면이 다시 보일 때 (휴대폰은 페이지를 다시 불러오지 않는다)
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && state.place) showTripReturn()
+  })
+  window.addEventListener('pageshow', (event) => {
+    if (event.persisted && state.place) showTripReturn() // 뒤로 가기 캐시에서 되살아난 화면
   })
 }
 
