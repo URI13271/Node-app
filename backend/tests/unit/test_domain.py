@@ -27,6 +27,13 @@ def test_place_camera_uses_stored_value_first():
     assert place_camera(None, (127, 37), (127, 37.001)) == Camera(0.0, 60.0, 17.5)
 
 
+def test_place_camera_without_parking_looks_from_north():
+    # 주차장이 없는 장소(검색 전용, 위치만 제공): 저장값이 없으면 북쪽에서 본다
+    assert place_camera(None, None, (127, 37.001)) == Camera(0.0, 60.0, 17.5)
+    stored = Camera(90.0, 45.0, 16.0)
+    assert place_camera(stored, None, (127, 37.001)) is stored
+
+
 def test_parking_camera_faces_place_from_that_lot():
     """우선순위 2 주차장도 자기 위치에서 건물을 보는 방향이어야 한다 (프로토타입 검토 v1.2 2.1)."""
     place = (127.0, 37.0)

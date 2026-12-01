@@ -65,7 +65,7 @@ class PlaceDetail(PlaceSummary):
     entrances: list[EntranceOut]
     parking_lots: list[ParkingOut]
     landmarks: list[LandmarkOut]
-    navigation_target: NavigationTarget
+    navigation_target: NavigationTarget | None  # 주차장이 없는 장소(검색 전용, 위치만 제공)는 null
     arrival_radius_m: int
     attributions: list[str]
     last_verified_at: str | None

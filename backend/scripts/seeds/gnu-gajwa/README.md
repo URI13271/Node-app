@@ -8,6 +8,20 @@
 | gnu-student-union | 학생회관 | 북동쪽(대표), 서쪽 | 학생회관 서쪽 주차장(1), 중앙도서관 북쪽 주차장(2) | 2개 |
 | gnu-liberal-arts | 교양학관 | 동쪽(대표), 북쪽 | 교양학관 동쪽 주차장(1), 중앙도서관 북쪽 주차장(2) | 2개 |
 
+## 검색 전용 장소 (search_places.json)
+
+홈 "추천 장소"는 위 시연 장소 3곳만 보여 준다(`place.is_featured`). 검색하면 이름 있는 캠퍼스 건물 31곳도 나온다.
+검색 전용 장소는 위치와 목적 건물(OSM 바닥 모양)만 있고 입구, 주차장, 도보 경로가 없다. 상세 화면은 "준비 중"으로 보여 준다.
+
+```
+python -m scripts.build_search_places scripts/seeds/gnu-gajwa   # osm/extra_osm.json, buildings.geojson → search_places.json
+python -m scripts.load_seed scripts/seeds/gnu-gajwa             # 마지막에 search_places.json 도 적재
+```
+
+- 범위: `osm/extra_osm.json` 조회 범위(경도 128.0940~128.1030, 위도 35.1500~35.1563) 안의 이름 있는 건물. 캠퍼스 남쪽, 서쪽 끝 건물은 빠져 있다
+- 학교 전체 이름(Gyongsang National University 등)은 건물 하나로 검색되면 헷갈려서 뺐다. 영문 이름만 있는 건물 2곳(Institute of Language Education, Seismological Observatory)은 그대로 둔다
+- 시연 장소로 바꾸려면 그 건물을 `places.json` 등 7개 파일에 넣고 `search_places.json` 을 다시 만든다 (같은 이름은 자동으로 빠진다)
+
 ## 도보 경로 (2026-11-11 보행망 기준으로 다시 만듦)
 
 `python -m scripts.build_walk_routes scripts/seeds/gnu-gajwa`로 만든 결과다. 모든 경로가 건물 안을 지나지 않고(벽 1m 여유), 차도는 OSM 횡단보도에서 건넌다. 표시 없는 횡단 1곳은 아래 체크리스트 2번에 올렸다.

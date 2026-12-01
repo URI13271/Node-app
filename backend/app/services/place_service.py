@@ -34,8 +34,10 @@ class PlaceService:
             lots = place_repo.list_parking_lots(conn, place_id)
             landmarks = place_repo.list_landmarks(conn, place_id)
             sources = building_repo.list_sources(conn, place_id)
-        nav = select_navigation_target(_candidates(lots))
-        cam = place_camera(Camera(**p["camera"]) if p["camera"] else None, (nav.lng, nav.lat), (p["lng"], p["lat"]))
+        # 주차장이 없는 장소(검색 전용, 위치만 제공)는 내비 목적지가 없다 → navigation_target null
+        nav = select_navigation_target(_candidates(lots)) if lots else None
+        cam = place_camera(Camera(**p["camera"]) if p["camera"] else None,
+                           (nav.lng, nav.lat) if nav else None, (p["lng"], p["lat"]))
         for lot in lots:  # 주차장마다 도착 방향 카메라 (저장값이 없으면 "이 주차장 → 장소")
             lot_cam, is_default = parking_camera(
                 Camera(**lot["camera"]) if lot["camera"] else None, (lot["lng"], lot["lat"]), (p["lng"], p["lat"]), cam.bearing
@@ -45,7 +47,7 @@ class PlaceService:
             id=p["id"], name=p["name"], category=p["category"], location=p["location"],
             cover_image_url=p["cover_image_url"], address=p["address"], description=p["description"],
             camera=cam.__dict__, entrances=entrances, parking_lots=lots, landmarks=landmarks,
-            navigation_target={"parking_lot_id": nav.id, "name": nav.name, "lng": nav.lng, "lat": nav.lat},
+            navigation_target={"parking_lot_id": nav.id, "name": nav.name, "lng": nav.lng, "lat": nav.lat} if nav else None,
             arrival_radius_m=p["arrival_radius_m"], attributions=attributions(sources),
             last_verified_at=iso_seconds(p["last_verified_at"]),
         )
@@ -58,5 +60,6 @@ def place_camera_bearing(conn: Connection, place_id: int) -> float:
         raise not_found("장소")
     if p["camera"]:
         return p["camera"]["bearing"]
-    nav = select_navigation_target(_candidates(place_repo.list_parking_lots(conn, place_id)))
-    return place_camera(None, (nav.lng, nav.lat), (p["lng"], p["lat"])).bearing
+    lots = place_repo.list_parking_lots(conn, place_id)
+    nav = select_navigation_target(_candidates(lots)) if lots else None
+    return place_camera(None, (nav.lng, nav.lat) if nav else None, (p["lng"], p["lat"])).bearing

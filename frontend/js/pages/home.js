@@ -53,12 +53,24 @@ function collapseLater(el, ms, then) {
   if (!el) return
   setTimeout(function tryCollapse() {
     if (el.matches(':hover, :focus-within')) { setTimeout(tryCollapse, 1000); return }
-    el.classList.add('is-collapsed') // 흐려지며 높이가 0 으로 (css/style.css)
+    topLocked = true
+    el.classList.add('is-collapsed') // 흐려지며 높이가 0 으로. 아래 설치 줄은 올라오고, 본문은 .home-top 높이 고정으로 그대로 (css/style.css)
     el.setAttribute('aria-hidden', 'true')
     el.inert = true // 접힌 뒤 Tab 으로 들어가지 않게
     then?.()
   }, ms)
 }
+// 본문 자리 고정: .home-top(상단 바 + 설치 줄)의 처음 높이를 min-height 로 잡아 둔다.
+// pwa.js 가 설치 줄을 숨길 수 있어(이미 설치한 앱) 그 다음 프레임에 잰다. 접기 전에는 화면 폭이 바뀌면 다시 잰다
+const homeTop = $('.home-top')
+let topLocked = false
+function reserveTopSpace() {
+  if (!homeTop || topLocked) return
+  homeTop.style.minHeight = ''
+  homeTop.style.minHeight = `${homeTop.offsetHeight}px`
+}
+requestAnimationFrame(reserveTopSpace)
+window.addEventListener('resize', reserveTopSpace)
 collapseLater($('.home-nav'), NAV_HIDE_MS, () => collapseLater($('.install-row'), INSTALL_HIDE_MS))
 
 // 6. 시작: 검색어 없이 시연 장소 전체

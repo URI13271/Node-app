@@ -48,9 +48,69 @@ function autoCollapseAttribution(map, container) {
   map.once('remove', cancel)
 }
 
-/** 출처 표기 위치. 3D 안내 화면(.map-full)은 아래 안내 카드가 덮으므로 오른쪽 위 */
-export function attributionPosition(container) {
-  return container.classList.contains('map-full') ? 'top-right' : 'bottom-right'
+// ---- 나침반: 내려다보기 ↔ 기본 시점 ----
+// MapLibre 나침반은 누르면 북쪽 위에서 내려다보는 시점(bearing 0, pitch 0)으로 바꾼다.
+// 내려다보는 중에 한 번 더 누르면 그 화면의 기본 시점으로 돌아간다.
+//   기본 시점 = 화면이 마지막으로 flyTo() 로 보낸 카메라 (장소 상세: 장소 카메라, 3D 안내: 지금 단계 카메라)
+//   사용자가 손으로 돌리거나 기울인 시점은 기억하지 않는다 → 몇 번을 눌러도 항상 같은 기본 시점으로 돌아간다
+export const TOP_DOWN_TOLERANCE_DEG = 0.5 // 이 각도 안이면 "내려다보는 시점"으로 본다 (애니메이션 끝 오차)
+const COMPASS_TITLE = { reset: '위에서 내려다보기', restore: '기본 시점으로 돌아가기' }
+const homeViews = new WeakMap() // map → 기본 시점 {center, zoom, bearing, pitch}
+
+/** bearing 0, pitch 0 근처인지. bearing 은 -180~180 또는 0~360 어느 쪽이든 된다 */
+export function isTopDownView(view) {
+  if (!view) return false
+  const b = ((Number(view.bearing) % 360) + 360) % 360
+  const bearingOff = Math.min(b, 360 - b)
+  return bearingOff < TOP_DOWN_TOLERANCE_DEG && Math.abs(Number(view.pitch) || 0) < TOP_DOWN_TOLERANCE_DEG
+}
+
+/**
+ * 나침반을 눌렀을 때 할 일. DOM 없이 도는 계산 함수 (tests/map.test.js)
+ * @param {object} current  지금 시점 {center, zoom, bearing, pitch}
+ * @param {object|null} home  기본 시점
+ * @returns {'restore'|'reset'}  restore: 기본 시점으로 (MapLibre 기본 동작은 막음) / reset: MapLibre 기본 동작(내려다보기)
+ */
+export function compassAction(current, home) {
+  return isTopDownView(current) && home && !isTopDownView(home) ? 'restore' : 'reset'
+}
+
+/** 기본 시점 기록. flyTo 가 부른다. 단계 카메라처럼 일부 칸만 오면 앞의 값과 합친다 */
+function rememberHomeView(map, camera) {
+  homeViews.set(map, { ...(homeViews.get(map) || {}), ...camera })
+}
+
+/** 지금 카메라 값 {center: [경도, 위도], zoom, bearing, pitch} */
+function currentView(map) {
+  const c = map.getCenter()
+  return { center: [c.lng, c.lat], zoom: map.getZoom(), bearing: map.getBearing(), pitch: map.getPitch() }
+}
+
+/** 나침반 버튼에 "기본 시점으로" 동작을 붙인다. MapLibre 의 클릭 처리보다 먼저 받도록 컨테이너에서 capture 로 듣는다 */
+function attachCompassToggle(map, container) {
+  if (!container?.addEventListener) return
+  const setTitle = () => {
+    const btn = container.querySelector?.('.maplibregl-ctrl-compass')
+    if (!btn) return
+    const key = compassAction(currentView(map), homeViews.get(map))
+    btn.title = COMPASS_TITLE[key]
+    btn.setAttribute('aria-label', COMPASS_TITLE[key])
+  }
+  container.addEventListener('click', (event) => {
+    if (!event.target?.closest?.('.maplibregl-ctrl-compass')) return
+    if (compassAction(currentView(map), homeViews.get(map)) !== 'restore') return // 내려다보기는 MapLibre 가 한다
+    event.stopPropagation() // MapLibre 의 내려다보기를 막는다
+    event.preventDefault()
+    flyTo(map, homeViews.get(map))
+  }, true)
+  map.on('moveend', setTitle) // 버튼 설명을 지금 상태에 맞춘다 (내려다보는 중이면 "기본 시점으로 돌아가기")
+  map.once('load', setTitle)
+}
+
+/** 출처 표기 위치: 모든 지도에서 오른쪽 아래.
+ * 3D 안내 화면(.map-full)은 폰 폭에서 아래 안내 카드가 오른쪽 아래를 덮으므로, CSS 가 카드 높이(--guide-card-h, guide.js)만큼 올린다 */
+export function attributionPosition() {
+  return 'bottom-right'
 }
 
 // ---- 저장해 둔 캠퍼스 지도 (대체 지도) ----
@@ -364,8 +424,9 @@ export function createMap(container, view = {}) {
     styleReady.add(map)
     for (const redraw of Object.values(lastDraw.get(map) || {})) redraw()
   })
-  // 나침반: 지도를 돌리면 북쪽을 가리키고, 누르면 북쪽으로 되돌린다. 확대 버튼은 손가락 확대가 있어 뺀다
+  // 나침반: 지도를 돌리면 북쪽을 가리키고, 누르면 위에서 내려다보는 시점으로, 한 번 더 누르면 이전 시점으로. 확대 버튼은 손가락 확대가 있어 뺀다
   map.addControl(new maplibregl.NavigationControl({ showZoom: false, visualizePitch: true }), 'top-right')
+  attachCompassToggle(map, container)
   map.addControl(new maplibregl.AttributionControl(ATTRIBUTION_OPTIONS), attributionPosition(container))
   autoCollapseAttribution(map, container)
 
@@ -536,6 +597,7 @@ export function renderLegend(container, kinds = ['parking', 'entrance', 'target'
 export function flyTo(map, view) {
   if (!map || !view) return
   const camera = cameraOf(view)
+  rememberHomeView(map, camera) // 나침반으로 돌아갈 기본 시점
   if (prefersReducedMotion()) map.jumpTo(camera)
   else map.flyTo(camera)
 }

@@ -14,24 +14,31 @@
 </head>
 <!-- F-01 장소 상세 + F-03 강조 + F-04 내비 연결. GET /places/{id}, /buildings, /walk-routes. 주소 예: /place?id=1 -->
 <body>
-  <div class="app">
-    <header class="topbar"><a class="btn btn-icon" href="/" aria-label="뒤로">←</a></header>
-    <div id="map" class="map map-preview"></div>
-    <div id="map-legend" class="legend" aria-label="지도 범례"></div>
-    <section id="place-info"></section>
-    <ul id="parking-list" class="list"></ul>
-    <!-- 도보 경로가 하나도 없을 때만 보인다. 3D 안내 버튼을 왜 못 누르는지 알려 준다 -->
-    <p id="route-notice" class="notice" role="status" hidden>이 장소는 아직 도보 경로 안내가 준비되지 않았어요. 내비로 주차장까지는 갈 수 있어요.</p>
-    <div class="actions">
-      <button id="btn-navi" class="btn">내비로 주차장까지</button>
-      <a id="btn-guide" class="btn btn-primary" href="#">3D 안내 시작</a>
-    </div>
-    <!-- F-04 내비 앱 선택 시트 (카카오, 네이버, 티맵). 열 때 hidden 을 지운다 -->
-    <div id="navi-sheet" class="sheet" hidden></div>
-    <!-- 내비 앱에서 돌아왔을 때 도착 판정. 위치를 못 받거나(unavailable) 멀면(far) "주차장에 도착했어요" 버튼으로 직접 진행 -->
-    <div id="arrival-check" class="card" role="status" hidden></div>
+  <!-- 넓은 화면(821px 이상)은 홈과 같은 폭(최대 1240px)에 왼쪽 지도, 오른쪽 정보 두 칸. 좁은 화면은 위에서 아래로 한 줄 -->
+  <div class="app has-footer page-wide">
+    <main class="place-layout">
+      <header class="topbar"><a class="btn btn-icon" href="/" aria-label="뒤로">←</a></header>
+      <div class="place-visual">
+        <div id="map" class="map map-preview"></div>
+        <div id="map-legend" class="legend" aria-label="지도 범례"></div>
+      </div>
+      <div class="place-panel">
+        <section id="place-info"></section>
+        <ul id="parking-list" class="list"></ul>
+        <!-- 도보 경로가 하나도 없을 때만 보인다. 3D 안내 버튼을 왜 못 누르는지 알려 준다 -->
+        <p id="route-notice" class="notice" role="status" hidden>이 장소는 아직 도보 경로 안내가 준비되지 않았어요. 내비로 주차장까지는 갈 수 있어요.</p>
+        <div class="actions">
+          <button id="btn-navi" class="btn">내비로 주차장까지</button>
+          <a id="btn-guide" class="btn btn-primary" href="#">3D 안내 시작</a>
+        </div>
+      </div>
+      <!-- F-04 내비 앱 선택 시트 (카카오, 네이버, 티맵). 열 때 hidden 을 지운다 -->
+      <div id="navi-sheet" class="sheet" hidden></div>
+      <!-- 내비 앱에서 돌아왔을 때 도착 판정. 위치를 못 받거나(unavailable) 멀면(far) "주차장에 도착했어요" 버튼으로 직접 진행 -->
+      <div id="arrival-check" class="card arrival-overlay" role="status" hidden></div>
+    </main>
 
-    <footer class="site-footer"><a href="/about">서비스 정보, 출처</a></footer>
+    <footer class="home-footer"><a class="footer-brand" href="/">마중길</a><span>처음부터 도착까지, 길을 잇다</span><a href="/about">서비스 정보 · 지도 출처</a></footer>
 
   </div>
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>

@@ -17,6 +17,11 @@ const arrivalBox = $('#arrival-check')
 
 // 2. 그리기
 
+// 동그라미 체크 아이콘 (선택된 주차장 카드의 "3D 안내 시작 지점"). 색은 글자색(currentColor)을 따른다
+const CHECK_ICON = '<svg class="check-icon" viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">'
+  + '<circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" stroke-width="1.4"/>'
+  + '<path d="M5.2 8.2l1.9 1.9 3.7-3.9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+
 /** 이 주차장에서 출발하는 첫 도보 경로. 없으면 null */
 function routeForParking(parkingLotId) {
   return state.routes.find((route) => route.parking_lot_id === parkingLotId) || null
@@ -37,22 +42,28 @@ function renderPlace() {
   const place = state.place
   if (!place) return
   const category = CATEGORY_LABEL[place.category] || '기타'
+  // 검색 전용 장소: 주차장이 없어 내비 목적지(navigation_target)가 null. 위치와 목적 건물만 보여 주고 나머지는 준비 중
+  const locationOnly = !place.navigation_target
   placeInfo.innerHTML = `
     <article class="place-summary card">
       <div class="place-heading"><h1>${escapeHtml(place.name)}</h1><span class="chip">${escapeHtml(category)}</span></div>
       ${place.address ? `<p class="place-address">${escapeHtml(place.address)}</p>` : ''}
       ${place.description ? `<p class="place-description">${escapeHtml(place.description)}</p>` : ''}
       <div class="place-meta">
+        ${locationOnly ? '<span class="chip chip-pending">위치만 제공</span><span>입구, 주차장, 도보 경로 준비 중</span>' : `
         <span>입구 ${place.entrances?.length || 0}곳</span>
-        <span>주차장 ${place.parking_lots?.length || 0}곳</span>
+        <span>주차장 ${place.parking_lots?.length || 0}곳</span>`}
         ${place.last_verified_at ? `<span>확인 ${escapeHtml(place.last_verified_at.slice(0, 10))}</span>` : ''}
       </div>
     </article>`
 
   const routesByLot = new Map()
   for (const route of state.routes) routesByLot.set(route.parking_lot_id, (routesByLot.get(route.parking_lot_id) || 0) + 1)
-  // 주차장은 priority 순서. 내비 목적지 주차장(navigation_target)에는 "내비 목적지" 칩을 붙인다
+  // 주차장은 priority 순서. 내비 목적지 주차장(navigation_target)은 선택된 카드(.selected)로 보여 준다.
+  // "3D 안내 시작 지점" 표시는 아래 [3D 안내 시작] 버튼이 쓰는 경로의 주차장에 붙인다 (보통 내비 목적지와 같다)
   const parkingLots = [...(place.parking_lots || [])].sort((a, b) => a.priority - b.priority)
+  const targetLotId = place.navigation_target?.parking_lot_id
+  const guideRoute = routeForParking(targetLotId) || state.routes[0] || null
   parkingList.innerHTML = parkingLots.length ? parkingLots.map((lot) => {
     const route = routeForParking(lot.id)
     const routeCount = routesByLot.get(lot.id) || 0
@@ -61,14 +72,18 @@ function renderPlace() {
       lot.is_free == null ? '' : lot.is_free ? '무료' : '유료',
       lot.description || '',
     ].filter(Boolean).map(escapeHtml).join(' · ')
-    return `<li class="card parking-card">
-      <div class="parking-heading"><b>${escapeHtml(lot.name)}</b>${lot.id === place.navigation_target?.parking_lot_id ? '<span class="chip">내비 목적지</span>' : ''}</div>
+    const selected = lot.id === targetLotId
+    const guideStart = lot.id === guideRoute?.parking_lot_id
+    return `<li class="card parking-card${selected ? ' selected' : ''}"${selected ? ' aria-current="true"' : ''}>
+      <div class="parking-heading"><b>${escapeHtml(lot.name)}</b></div>
+      ${selected ? '<p class="parking-selected-note">선택한 주차장까지 외부 내비게이션으로 이동합니다.</p>' : ''}
       ${details ? `<p class="parking-detail">${details}</p>` : ''}
+      ${guideStart ? `<p class="parking-guide-start">${CHECK_ICON}3D 안내 시작 지점</p>` : ''}
       ${routeCount
         ? `<a class="btn btn-sm parking-route" href="${routeGuideUrl(route)}">입구까지 3D 안내${routeCount > 1 ? ` · 경로 ${routeCount}개` : ''}</a>`
         : '<p class="parking-route-empty">입구까지 도보 경로를 준비 중입니다.</p>'}
     </li>`
-  }).join('') : '<li class="empty">등록된 주차장이 없습니다.</li>'
+  }).join('') : `<li class="empty">${locationOnly ? '주차장 안내는 준비 중입니다.' : '등록된 주차장이 없습니다.'}</li>`
 
   const navButton = $('#btn-navi')
   navButton.disabled = !place.navigation_target
@@ -78,7 +93,9 @@ function renderPlace() {
   const unavailable = state.routes.length === 0
   guideButton.href = routeGuideUrl(route)
   guideButton.setAttribute('aria-disabled', String(unavailable))
-  $('#route-notice').hidden = !unavailable
+  const notice = $('#route-notice')
+  if (locationOnly) notice.textContent = '이 건물은 위치만 제공합니다. 내비 연결과 입구까지 3D 안내는 준비 중이에요.'
+  notice.hidden = !unavailable
 }
 
 // 3. 내비 연결 (F-04)
@@ -119,6 +136,10 @@ function closeNaviSheet() {
 //   - far          → 남은 거리 + [주차장에 도착했어요] 버튼
 //   - unavailable  → 위치를 못 받음 (권한 거부, 실내, GPS 불안정) + [주차장에 도착했어요] 버튼
 // [주차장에 도착했어요] 는 위치 확인 없이 arrived 와 같게 진행한다. 시연 중 실내나 GPS 가 불안정해도 막히지 않게 (N-03)
+// 언제 확인하나: 화면을 처음 불러올 때 + 화면이 다시 보일 때(visibilitychange, 뒤로 가기 캐시 pageshow).
+//   휴대폰은 내비 앱에서 돌아와도 페이지를 다시 불러오지 않고 떠나기 전 화면을 그대로 보여 주므로, 로드 때만 보면 안 뜬다.
+// 안내는 화면 아래에 떠 있는 카드(#arrival-check.arrival-overlay)다. [닫기 ×] 는 이번에만 숨기고(다시 돌아오면 또 뜸),
+//   [아직 안 갔어요] 는 여행 기록을 지운다 (앱을 잘못 눌렀거나 PC 에서 시험한 뒤 6시간 동안 계속 뜨지 않게)
 
 /** 도착한 주차장의 경로. 없으면 첫 경로 */
 function destinationRoute(parkingLotId) {
@@ -132,29 +153,45 @@ function finishTrip() {
   state.trip = null
   if (route) location.href = routeGuideUrl(route, { start: true })
   else {
-    arrivalBox.innerHTML = '<p>주차장 도착을 확인했습니다. 이 주차장부터 안내하는 도보 경로는 아직 준비되지 않았습니다.</p>'
-    arrivalBox.hidden = false
+    renderArrivalMessage('주차장 도착을 확인했습니다. 이 주차장부터 안내하는 도보 경로는 아직 준비되지 않았습니다.', 'none')
   }
 }
 
-function renderArrivalMessage(message, actions = true) {
-  arrivalBox.innerHTML = `<p>${escapeHtml(message)}</p>${actions ? `<div class="actions"><button class="btn" data-action="check-arrival">다시 확인</button><button class="btn btn-primary" data-action="arrived-manually">주차장에 도착했어요</button></div>` : ''}`
+const ARRIVAL_ACTIONS = {
+  // 처음 안내: 여행 기록 지우기 / 위치 확인
+  ask: '<button class="btn" data-action="dismiss-trip">아직 안 갔어요</button><button class="btn btn-primary" data-action="check-arrival">현재 위치로 확인</button>',
+  // 멀거나 위치를 못 받음: 다시 확인 / 위치 없이 진행
+  retry: '<button class="btn" data-action="check-arrival">다시 확인</button><button class="btn btn-primary" data-action="arrived-manually">주차장에 도착했어요</button>',
+  none: '',
+}
+
+/** 화면 아래 도착 안내 카드. actions: ARRIVAL_ACTIONS 의 키 */
+function renderArrivalMessage(message, actions = 'retry') {
+  const buttons = ARRIVAL_ACTIONS[actions] || ''
+  arrivalBox.innerHTML = `<div class="arrival-head"><p>${escapeHtml(message)}</p>`
+    + '<button class="arrival-close" data-action="close-arrival" aria-label="안내 닫기">×</button></div>'
+    + (buttons ? `<div class="actions">${buttons}</div>` : '')
   arrivalBox.hidden = false
 }
 
-/** 이 장소로 떠났던 여행이 있으면 "돌아오셨나요?" 안내. 처음에는 위치 확인 버튼만 보여 준다 */
+function hideArrival() {
+  arrivalBox.hidden = true
+  arrivalBox.innerHTML = ''
+}
+
+/** 이 장소로 떠났던 여행이 있으면 "돌아오셨나요?" 안내. 이미 떠 있으면(위치 확인 중 등) 그대로 둔다 */
 function showTripReturn() {
   const trip = loadTrip()
   if (!trip || Number(trip.placeId) !== placeId) return
+  if (!arrivalBox.hidden) return
   state.trip = trip
-  renderArrivalMessage('내비 앱에서 돌아오셨나요? 주차장에 도착했는지 확인해 보세요.', false)
-  arrivalBox.insertAdjacentHTML('beforeend', '<div class="actions"><button class="btn btn-primary" data-action="check-arrival">현재 위치로 확인</button></div>')
+  renderArrivalMessage('내비 앱에서 돌아오셨나요? 주차장에 도착했는지 확인해 보세요.', 'ask')
 }
 
 /** 버튼을 누른 순간에만 위치를 한 번 받는다. 위치는 서버로 보내지 않는다 (ADR-006) */
 async function checkArrivalNow() {
   if (!state.place?.navigation_target) return
-  renderArrivalMessage('현재 위치를 확인하고 있습니다.', false)
+  renderArrivalMessage('현재 위치를 확인하고 있습니다.', 'none')
   const result = await checkArrival(state.place.navigation_target, state.place.arrival_radius_m)
   if (result.kind === 'arrived') {
     finishTrip()
@@ -215,6 +252,7 @@ function bind() {
     // 앱으로 떠나기 직전에 여행을 저장한다 (돌아오면 도착 판정)
     if (link && state.place?.navigation_target) {
       saveTrip({ placeId, parkingLotId: state.place.navigation_target.parking_lot_id })
+      naviSheet.hidden = true // 돌아왔을 때 시트 대신 도착 안내가 보이게 (링크 이동은 막지 않는다)
     }
   })
   document.addEventListener('keydown', (event) => {
@@ -223,6 +261,19 @@ function bind() {
   arrivalBox.addEventListener('click', (event) => {
     if (event.target.closest('[data-action="check-arrival"]')) checkArrivalNow()
     if (event.target.closest('[data-action="arrived-manually"]')) finishTrip()
+    if (event.target.closest('[data-action="close-arrival"]')) hideArrival()
+    if (event.target.closest('[data-action="dismiss-trip"]')) {
+      clearTrip()
+      state.trip = null
+      hideArrival()
+    }
+  })
+  // 내비 앱에서 돌아와 화면이 다시 보일 때 (휴대폰은 페이지를 다시 불러오지 않는다)
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && state.place) showTripReturn()
+  })
+  window.addEventListener('pageshow', (event) => {
+    if (event.persisted && state.place) showTripReturn() // 뒤로 가기 캐시에서 되살아난 화면
   })
 }
 

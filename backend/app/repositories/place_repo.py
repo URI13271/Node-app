@@ -18,9 +18,12 @@ def _like_escape(q: str) -> str:
 
 
 def search_places(conn: Connection, q: str | None, limit: int, offset: int) -> tuple[int, list[dict]]:
+    """검색어가 있으면 모든 장소에서 이름으로 찾고, 없으면 홈 추천 장소(is_featured)만 준다."""
     cond = []
     if q:
         cond.append(place.c.name.ilike(f"%{_like_escape(q)}%", escape="\\"))
+    else:
+        cond.append(place.c.is_featured.is_(True))
     total = conn.execute(select(func.count()).select_from(place).where(*cond)).scalar_one()
     rows = conn.execute(
         select(place.c.id, place.c.name, place.c.category, place.c.cover_image_url,

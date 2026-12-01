@@ -14,10 +14,13 @@ class Camera:
     zoom: float
 
 
-def place_camera(stored: Camera | None, nav_parking: Lnglat, place: Lnglat) -> Camera:
-    """저장값이 있으면 그 값, 없으면 내비 목적지 주차장 → 장소 방향."""
+def place_camera(stored: Camera | None, nav_parking: Lnglat | None, place: Lnglat) -> Camera:
+    """저장값이 있으면 그 값, 없으면 내비 목적지 주차장 → 장소 방향.
+    주차장이 없는 장소(검색 전용, 위치만 제공)는 북쪽에서 본다 (bearing 0)."""
     if stored is not None:
         return stored
+    if nav_parking is None:
+        return Camera(0.0, DEFAULT_PLACE_PITCH, DEFAULT_PLACE_ZOOM)
     bearing = azimuth_deg(nav_parking, place)
     return Camera(bearing if bearing is not None else 0.0, DEFAULT_PLACE_PITCH, DEFAULT_PLACE_ZOOM)
 
