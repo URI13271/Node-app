@@ -19,6 +19,8 @@
 <!-- F-01 검색/홈. 입력 300ms 디바운스 후 GET /api/v1/places?q= (API 명세서 6장). 앱 설치는 js/pwa.js, sw.js -->
 <body>
   <div class="app home-app">
+    <!-- 처음 안내 묶음: 상단 바가 사라지면 설치 줄이 그 자리로 올라오고, 묶음 높이는 고정이라 아래 본문은 움직이지 않는다 (home.js 5번) -->
+    <div class="home-top">
     <header class="home-nav">
       <a class="home-brand" href="/" aria-label="마중길 홈">
         <span class="home-logo" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M7 29c7 0 7-18 14-18s7 18 12 18" /><circle cx="7" cy="29" r="3" /><circle cx="33" cy="29" r="4" /></svg></span>
@@ -27,6 +29,7 @@
       <nav aria-label="주요 메뉴"><a href="#places">장소 찾기</a><a href="/about">서비스 안내</a></nav>
     </header>
     <div class="install-row"><button id="install-app" class="install-button" type="button">앱으로 설치 <span aria-hidden="true">↗</span></button><p>홈 화면에 추가하면 앱처럼 바로 열 수 있어요.</p></div>
+    </div>
     <main>
       <section class="home-hero" aria-labelledby="hero-title">
         <div class="hero-copy">
