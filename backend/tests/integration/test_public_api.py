@@ -184,6 +184,42 @@ def test_demo_seed_buildings_gzip_under_200kb(app, api, fresh_db):
         _delete_demo_seed()
 
 
+def test_demo_seed_home_featured_and_search_only_places(app, api, fresh_db):
+    """홈 추천(검색어 없음)은 시연 장소 3곳 고정, 검색은 검색 전용 장소(search_places.json)까지 찾는다.
+    검색 전용 장소는 위치와 목적 건물만 있고 내비 목적지(주차장), 입구, 경로가 없다."""
+    from scripts import load_seed
+
+    try:
+        assert load_seed.load(DEMO_SEED_DIR) == 0
+        # 테스트 DB 에는 고정 데이터(seed_campus, 추천 장소 3곳)도 함께 있다. 시연 시드만 따로 보고,
+        # 검색 전용 장소가 홈에 섞이지 않는지 확인한다
+        home = api.get("/api/v1/places", params={"limit": 100}).json()
+        home_names = {p["name"] for p in home["items"]}
+        assert {"중앙도서관", "학생회관", "교양학관"} <= home_names
+        assert "컴퓨터과학관" not in home_names
+        assert home["total"] == len(home["items"])
+
+        found = api.get("/api/v1/places", params={"q": "컴퓨터과학관"}).json()
+        assert [p["name"] for p in found["items"]] == ["컴퓨터과학관"]
+        pid = found["items"][0]["id"]
+
+        detail = api.get(f"/api/v1/places/{pid}")
+        assert detail.status_code == 200
+        d = detail.json()
+        assert d["navigation_target"] is None
+        assert d["parking_lots"] == [] and d["entrances"] == []
+        assert d["camera"]["bearing"] == 0.0
+
+        buildings = api.get(f"/api/v1/places/{pid}/buildings").json()
+        assert buildings["features"] and all(f["properties"]["is_target"] for f in buildings["features"])
+        assert api.get(f"/api/v1/places/{pid}/walk-routes").json()["items"] == []
+
+        # 검색어가 있으면 추천 장소도 그대로 찾는다
+        assert "교양학관" in {p["name"] for p in api.get("/api/v1/places", params={"q": "교양"}).json()["items"]}
+    finally:
+        _delete_demo_seed()
+
+
 def _delete_demo_seed():
     from sqlalchemy import create_engine, text
 

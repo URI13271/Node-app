@@ -18,6 +18,7 @@ from sqlalchemy import (
     String,
     Table,
     Text,
+    false,
     func,
 )
 from sqlalchemy.dialects.postgresql import DOUBLE_PRECISION
@@ -55,6 +56,8 @@ place = Table(
     Column("arrival_radius_m", Integer, nullable=False, server_default="150"),
     _ts("last_verified_at"),
     _ts("created_at", nullable=False, now=True),
+    # 004 에서 ALTER TABLE ADD COLUMN 으로 붙어 DB 에서는 맨 끝 칼럼이다 (test_schema 가 순서까지 비교)
+    Column("is_featured", Boolean, nullable=False, server_default=false()),  # 홈 추천 장소
 )
 
 building = Table(

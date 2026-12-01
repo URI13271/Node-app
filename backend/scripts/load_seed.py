@@ -15,6 +15,9 @@
   이 스크립트는 경로를 매번 지우고 다시 넣으므로 updated_at 이 적재 시각으로 바뀐다. 그래서 랜드마크만 바꿔
   다시 적재해도 ETag 가 바뀌어 브라우저가 옛 이름을 쓰지 않는다. 경로를 지우지 않고 고치는 방식으로 바꾸면
   랜드마크가 바뀐 장소의 walk_route.updated_at 을 따로 now() 로 올려야 한다.
+- search_places.json 이 있으면(선택) 검색 전용 장소를 넣는다 (scripts/build_search_places.py 가 만든다).
+  위치와 목적 건물만 있고 입구, 주차장, 경로는 없다. is_featured = false 라 홈 추천에는 안 나오고 검색에만 나온다.
+  places.json 장소는 is_featured = true (featured 키로 바꿀 수 있음). 적재 검사는 places.json 장소만 본다.
 - 반환값: 0 성공, 1 적재 검사 실패. 파일 하나의 검사(보행 경로, 단계 지점)에 걸리면 SystemExit 로 멈춘다(종료 코드 1).
 """
 
@@ -169,6 +172,56 @@ def load(seed_dir: Path) -> int:
         eng.dispose()
 
 
+def _upsert_place(c, p: dict, featured: bool) -> int:
+    """seed_key 로 찾아 넣거나 갱신하고 장소 id 를 돌려준다 (id 유지, REQ-F-DATA-003)."""
+    return c.execute(text("""
+        INSERT INTO place (seed_key, name, category, address, location, description, cover_image_url,
+                           camera_bearing, camera_pitch, camera_zoom, arrival_radius_m, is_featured)
+        VALUES (:key, :name, :category, :address, ST_SetSRID(ST_GeomFromGeoJSON(:loc), 4326), :description,
+                :cover, :cb, :cp, :cz, :radius, :featured)
+        ON CONFLICT (seed_key) DO UPDATE SET name = EXCLUDED.name, category = EXCLUDED.category,
+            address = EXCLUDED.address, location = EXCLUDED.location, description = EXCLUDED.description,
+            cover_image_url = EXCLUDED.cover_image_url, camera_bearing = EXCLUDED.camera_bearing,
+            camera_pitch = EXCLUDED.camera_pitch, camera_zoom = EXCLUDED.camera_zoom,
+            arrival_radius_m = EXCLUDED.arrival_radius_m, is_featured = EXCLUDED.is_featured
+        RETURNING id"""), {
+        "key": p["key"], "name": p["name"], "category": p["category"], "address": p.get("address"),
+        "loc": _gj(p["location"]), "description": p.get("description"), "cover": p.get("cover_image_url"),
+        "radius": p.get("arrival_radius_m", get_settings().DEFAULT_ARRIVAL_RADIUS_M), "featured": featured,
+        **_cam(p.get("camera")),
+    }).scalar_one()
+
+
+def load_search_places(eng, seed_dir: Path) -> int | None:
+    """search_places.json (선택): 검색 전용 장소와 목적 건물. 파일이 없으면 None.
+    places.json 장소와 key 가 겹치면 멈춘다 (검색 전용으로 덮어써서 추천 장소가 사라지지 않게)."""
+    path = seed_dir / "search_places.json"
+    if not path.exists():
+        return None
+    places = json.loads(path.read_text(encoding="utf-8"))
+    main_keys = {p["key"] for p in json.loads((seed_dir / "places.json").read_text(encoding="utf-8"))}
+    clash = sorted(main_keys & {p["key"] for p in places})
+    if clash:
+        raise SystemExit(f"[중단] search_places.json 의 key 가 places.json 과 겹칩니다: {', '.join(clash)}")
+    keys = [p["key"] for p in places]
+    prefixes = {k.rsplit("-", 1)[0] + "-" for k in keys}
+    with eng.begin() as c:
+        # 파일에서 빠진 검색 전용 장소를 지운다 (시연 장소로 옮긴 건물이 검색에 두 번 나오지 않게).
+        # 같은 key 접두어(예: gnu-bldg-)이고 추천 장소가 아닌 것만 지운다. 하위 데이터는 ON DELETE CASCADE
+        for prefix in prefixes:
+            c.execute(text("""DELETE FROM place WHERE seed_key LIKE :pfx AND NOT is_featured AND seed_key <> ALL(:keys)"""),
+                      {"pfx": prefix.replace("_", "\\_") + "%", "keys": keys})
+        for p in places:
+            pid = _upsert_place(c, p, featured=False)
+            c.execute(text("DELETE FROM building WHERE place_id = :pid"), {"pid": pid})
+            for b in p.get("buildings", []):
+                c.execute(text("""INSERT INTO building (place_id, name, footprint, height_m, floor_count, is_target, source)
+                    VALUES (:pid, :name, ST_SetSRID(ST_GeomFromGeoJSON(:g), 4326), :h, :fl, true, :src)"""),
+                          {"pid": pid, "name": p["name"], "g": _gj(b["geometry"]), "h": b.get("height_m"),
+                           "fl": b.get("floor_count"), "src": b["source"]})
+    return len(places)
+
+
 def _load(eng, seed_dir: Path) -> int:
     missing = [f for f in ORDER if not (seed_dir / f).exists()]
     if missing:
@@ -184,22 +237,7 @@ def _load(eng, seed_dir: Path) -> int:
     # 1. places.json (upsert by seed_key)
     with eng.begin() as c:
         for p in json.loads((seed_dir / "places.json").read_text(encoding="utf-8")):
-            pid = c.execute(text("""
-                INSERT INTO place (seed_key, name, category, address, location, description, cover_image_url,
-                                   camera_bearing, camera_pitch, camera_zoom, arrival_radius_m)
-                VALUES (:key, :name, :category, :address, ST_SetSRID(ST_GeomFromGeoJSON(:loc), 4326), :description,
-                        :cover, :cb, :cp, :cz, :radius)
-                ON CONFLICT (seed_key) DO UPDATE SET name = EXCLUDED.name, category = EXCLUDED.category,
-                    address = EXCLUDED.address, location = EXCLUDED.location, description = EXCLUDED.description,
-                    cover_image_url = EXCLUDED.cover_image_url, camera_bearing = EXCLUDED.camera_bearing,
-                    camera_pitch = EXCLUDED.camera_pitch, camera_zoom = EXCLUDED.camera_zoom,
-                    arrival_radius_m = EXCLUDED.arrival_radius_m
-                RETURNING id"""), {
-                "key": p["key"], "name": p["name"], "category": p["category"], "address": p.get("address"),
-                "loc": _gj(p["location"]), "description": p.get("description"), "cover": p.get("cover_image_url"),
-                "radius": p.get("arrival_radius_m", get_settings().DEFAULT_ARRIVAL_RADIUS_M), **_cam(p.get("camera")),
-            }).scalar_one()
-            place_ids[p["key"]] = pid
+            place_ids[p["key"]] = _upsert_place(c, p, featured=p.get("featured", True))
     print(f"[적재] places.json  {len(place_ids)}곳")
     ids = list(place_ids.values())
 
@@ -322,6 +360,9 @@ def _load(eng, seed_dir: Path) -> int:
         print("[검사 실패]\n  " + "\n  ".join(problems))
         return 1
     print("[검사 통과] 장소마다 입구, 주차장 있음 / 경로마다 단계 2개 이상")
+    n_search = load_search_places(eng, seed_dir)
+    if n_search is not None:
+        print(f"[적재] search_places.json  {n_search}곳 (검색 전용, 위치와 목적 건물만)")
     if n_net is not None:
         with eng.begin() as c:
             for w in unmarked_crossings(c, ids, seed_dir.name):

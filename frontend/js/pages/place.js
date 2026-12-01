@@ -42,14 +42,17 @@ function renderPlace() {
   const place = state.place
   if (!place) return
   const category = CATEGORY_LABEL[place.category] || '기타'
+  // 검색 전용 장소: 주차장이 없어 내비 목적지(navigation_target)가 null. 위치와 목적 건물만 보여 주고 나머지는 준비 중
+  const locationOnly = !place.navigation_target
   placeInfo.innerHTML = `
     <article class="place-summary card">
       <div class="place-heading"><h1>${escapeHtml(place.name)}</h1><span class="chip">${escapeHtml(category)}</span></div>
       ${place.address ? `<p class="place-address">${escapeHtml(place.address)}</p>` : ''}
       ${place.description ? `<p class="place-description">${escapeHtml(place.description)}</p>` : ''}
       <div class="place-meta">
+        ${locationOnly ? '<span class="chip chip-pending">위치만 제공</span><span>입구, 주차장, 도보 경로 준비 중</span>' : `
         <span>입구 ${place.entrances?.length || 0}곳</span>
-        <span>주차장 ${place.parking_lots?.length || 0}곳</span>
+        <span>주차장 ${place.parking_lots?.length || 0}곳</span>`}
         ${place.last_verified_at ? `<span>확인 ${escapeHtml(place.last_verified_at.slice(0, 10))}</span>` : ''}
       </div>
     </article>`
@@ -80,7 +83,7 @@ function renderPlace() {
         ? `<a class="btn btn-sm parking-route" href="${routeGuideUrl(route)}">입구까지 3D 안내${routeCount > 1 ? ` · 경로 ${routeCount}개` : ''}</a>`
         : '<p class="parking-route-empty">입구까지 도보 경로를 준비 중입니다.</p>'}
     </li>`
-  }).join('') : '<li class="empty">등록된 주차장이 없습니다.</li>'
+  }).join('') : `<li class="empty">${locationOnly ? '주차장 안내는 준비 중입니다.' : '등록된 주차장이 없습니다.'}</li>`
 
   const navButton = $('#btn-navi')
   navButton.disabled = !place.navigation_target
@@ -90,7 +93,9 @@ function renderPlace() {
   const unavailable = state.routes.length === 0
   guideButton.href = routeGuideUrl(route)
   guideButton.setAttribute('aria-disabled', String(unavailable))
-  $('#route-notice').hidden = !unavailable
+  const notice = $('#route-notice')
+  if (locationOnly) notice.textContent = '이 건물은 위치만 제공합니다. 내비 연결과 입구까지 3D 안내는 준비 중이에요.'
+  notice.hidden = !unavailable
 }
 
 // 3. 내비 연결 (F-04)
