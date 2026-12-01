@@ -12,6 +12,13 @@ const startAtStep = param('start') === '1'
 // step: -1 도착 방향 개요, 0..n-1 단계, n 도착 완료
 const state = { place: null, buildings: null, routes: [], route: null, step: -1, error: '' }
 const map = createMap($('#map'))
+// 지도 출처 표기(i)는 오른쪽 아래. 폰 폭에서는 안내 카드가 그 자리를 덮으므로 카드 높이를 CSS 변수로 넘겨 그 위로 올린다
+const guideCard = $('#guide-card')
+if (guideCard && typeof ResizeObserver === 'function') {
+  new ResizeObserver(() => {
+    guideCard.parentElement.style.setProperty('--guide-card-h', `${guideCard.offsetHeight}px`)
+  }).observe(guideCard)
+}
 const routeSwitcher = $('#route-switcher')
 
 // 2. 그리기: state 만 보고 카드와 지도를 바꾼다

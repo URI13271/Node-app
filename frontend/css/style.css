@@ -172,16 +172,21 @@ h2 { font-size: 15px; margin: 0 0 8px; }
    처음에는 펼친 상태로 보이고 지도를 끌면 (i) 버튼으로 접힌다. 숨기지 않는다 (OSM 출처 표기 조건).
    3D 안내 화면은 아래 안내 카드가 오른쪽 아래를 덮으므로 오른쪽 위, 뒤로 버튼 줄 아래에 둔다 */
 .map-full .maplibregl-ctrl-top-right { top: calc(64px + env(safe-area-inset-top, 0px)); }
+/* 3D 안내 출처 표기(i): 오른쪽 아래, 안내 카드(폭 전체) 위. 카드 높이는 guide.js 가 --guide-card-h 로 넘긴다 */
+.map-full .maplibregl-ctrl-bottom-right { bottom: calc(var(--guide-card-h, 0px) + 18px + env(safe-area-inset-bottom, 0px)); }
 .maplibregl-ctrl-attrib a { color: inherit; }
 /* 나침반 (NavigationControl, 확대 버튼 없음): 오른쪽 위. 3D 안내 화면에서는 위 규칙대로 뒤로 버튼 줄 아래, 출처 표기 위.
    누를 수 있게 44 x 44 로 키운다 (터치 대상). 아이콘이 어두운 그림이라 바탕은 MapLibre 기본(흰색) 그대로 둔다 */
 .maplibregl-ctrl-group button.maplibregl-ctrl-compass { width: 44px; height: 44px; }
 
 /* ---- 상세·3D 안내 ---- */
-.guide-summary { position: absolute; z-index: 8; top: calc(66px + env(safe-area-inset-top, 0px)); left: 12px; right: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; font-size: 12px; }
+/* 오른쪽 64px 은 나침반(오른쪽 위, 44px) 자리로 비워 둔다. 덮으면 나침반을 누를 수 없다 */
+.guide-top { position: absolute; z-index: 8; top: calc(66px + env(safe-area-inset-top, 0px)); left: 12px; right: 64px; display: flex; flex-direction: column; gap: 8px; }
+.guide-summary { padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; font-size: 12px; }
 .guide-summary b { font-size: 14px; }
-.route-switcher { position: absolute; z-index: 8; top: calc(130px + env(safe-area-inset-top, 0px)); left: 12px; right: 12px; display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; }
-.route-chip { flex: 0 0 auto; min-height: 36px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--fg); font: 500 12px var(--font); }
+/* 경로 선택 칩: 옆으로 넘치면 다음 줄로 (가로 스크롤 막대 없이 모두 보이게). 칩 하나가 칸보다 길면 칩 안에서 줄바꿈 */
+.route-switcher { display: flex; flex-wrap: wrap; gap: 6px; }
+.route-chip { flex: 0 1 auto; max-width: 100%; min-height: 36px; padding: 6px 12px; text-align: left; word-break: keep-all; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); color: var(--fg); font: 500 12px/1.35 var(--font); }
 .route-chip.selected { border-color: var(--accent); color: var(--accent); }
 .guide-card { max-height: 52vh; overflow-y: auto; }
 .guide-card .legend { margin-bottom: 0; }
@@ -315,6 +320,27 @@ html:has(.home-app), body:has(.home-app) { background: var(--bg); color: var(--f
 .home-app > main { flex: 1 0 auto; }
 /* 홈 밖 화면(장소 상세 등)도 같은 푸터를 바닥에 둔다. HTML 에서 .app 에 has-footer 를 붙이고 본문을 main 으로 감싼다 */
 .app.has-footer { display: flex; flex-direction: column; min-height: 100dvh; }
+/* 홈 밖 화면도 웹에서 홈과 같은 폭, 배경 (장소 상세). 좁은 화면은 기존 .app 그대로 */
+html:has(.page-wide), body:has(.page-wide) { background: var(--bg); }
+@media (min-width: 821px) {
+  .app.page-wide { width: min(100%, 1240px); max-width: none; padding: 22px clamp(20px, 5vw, 72px) 28px;
+    background: radial-gradient(ellipse at 82% 16%, rgba(172,164,255,.16), transparent 34%), radial-gradient(ellipse at 12% 54%, rgba(149,231,210,.12), transparent 33%), var(--bg); }
+  /* 장소 상세 두 칸: 왼쪽 지도(스크롤해도 따라옴), 오른쪽 장소 정보, 주차장, 버튼 */
+  .place-layout { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(340px, .75fr); column-gap: clamp(24px, 3vw, 40px); align-items: start; }
+  .place-layout > .topbar { grid-column: 1 / -1; margin-bottom: 14px; }
+  .place-visual { position: sticky; top: 20px; }
+  .place-visual .map-preview { height: clamp(380px, 68vh, 640px); margin: 0; border: 1px solid var(--glass-line); box-shadow: 0 17px 48px rgba(61,53,103,.08); }
+  .place-panel .place-summary { margin-top: 0; }
+  .place-panel .card { background: var(--surface); }
+
+  /* 3D 안내: 지도는 홈과 같은 폭 전체, 안내 요소는 왼쪽 400px 칸에 겹쳐 띄운다 (폰 폭에서는 좌우 꽉 참) */
+  .app.guide-wide { width: min(100%, 1240px); max-width: none; height: 100dvh; padding: 0; overflow: hidden; }
+  .guide-wide .topbar.overlay { top: 20px; left: 20px; right: 20px; }
+  .guide-wide .guide-top { top: 76px; left: 20px; right: auto; width: 400px; }
+  .guide-wide .guide-card { left: 20px; right: auto; bottom: 20px; width: 400px; max-height: calc(100dvh - 220px); }
+  .guide-wide .map-full .maplibregl-ctrl-top-right { top: 20px; right: 8px; } /* 뒤로 버튼이 왼쪽에만 있어 오른쪽 위를 비워 둘 필요가 없다 */
+  .guide-wide .map-full .maplibregl-ctrl-bottom-right { bottom: 12px; right: 8px; } /* 넓은 화면은 안내 카드가 왼쪽이라 오른쪽 아래가 비어 있다 */
+}
 .app.has-footer > main { flex: 1 0 auto; }
 .home-footer { display: flex; align-items: center; gap: 18px; min-height: 67px; margin-top: 29px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; }
 .home-footer > span { flex: 1; }

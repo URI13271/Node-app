@@ -19,7 +19,7 @@ test('출처 표기는 접을 수 있게 두고 정보 페이지로 연결한다
 
 test('출처 위치: 3D 안내 화면은 오른쪽 위, 나머지는 오른쪽 아래', () => {
   const box = (cls) => ({ classList: { contains: (c) => c === cls } })
-  assert.equal(attributionPosition(box('map-full')), 'top-right')
+  assert.equal(attributionPosition(box('map-full')), 'bottom-right') // 3D 안내는 CSS 가 안내 카드 위로 올린다
   assert.equal(attributionPosition(box('map-preview')), 'bottom-right')
 })
 

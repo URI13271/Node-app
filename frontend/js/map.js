@@ -107,9 +107,10 @@ function attachCompassToggle(map, container) {
   map.once('load', setTitle)
 }
 
-/** 출처 표기 위치. 3D 안내 화면(.map-full)은 아래 안내 카드가 덮으므로 오른쪽 위 */
-export function attributionPosition(container) {
-  return container.classList.contains('map-full') ? 'top-right' : 'bottom-right'
+/** 출처 표기 위치: 모든 지도에서 오른쪽 아래.
+ * 3D 안내 화면(.map-full)은 폰 폭에서 아래 안내 카드가 오른쪽 아래를 덮으므로, CSS 가 카드 높이(--guide-card-h, guide.js)만큼 올린다 */
+export function attributionPosition() {
+  return 'bottom-right'
 }
 
 // ---- 저장해 둔 캠퍼스 지도 (대체 지도) ----

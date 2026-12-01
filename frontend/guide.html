@@ -14,11 +14,15 @@
 </head>
 <!-- F-02 도착 방향 3D 시점, F-03 강조, F-04 도보 경로와 거리, F-05 랜드마크 단계 안내. 주소 예: /guide?id=1&parking_lot_id=2&route=3&start=1 -->
 <body>
-  <div class="app">
+  <!-- 넓은 화면(821px 이상)은 홈과 같은 폭(최대 1240px)의 지도에, 요약, 경로 선택, 안내 카드를 왼쪽 칸(400px)으로 띄운다 -->
+  <div class="app guide-wide">
     <div id="map" class="map map-full"></div>
     <header class="topbar overlay"><a class="btn btn-icon" href="/" aria-label="뒤로">←</a></header>
-    <section id="guide-summary" class="card guide-summary" aria-live="polite">안내 정보를 불러오는 중입니다.</section>
-    <div id="route-switcher" class="route-switcher" aria-label="도보 경로 선택" hidden></div>
+    <!-- 요약과 경로 선택을 한 묶음으로: 요약 줄 수가 바뀌어도 경로 선택이 바로 아래에 붙는다 -->
+    <div class="guide-top">
+      <section id="guide-summary" class="card guide-summary" aria-live="polite">안내 정보를 불러오는 중입니다.</section>
+      <div id="route-switcher" class="route-switcher" aria-label="도보 경로 선택" hidden></div>
+    </div>
     <!-- 아래 안내 카드: 개요 → 단계 1..n → 도착 완료 -->
     <section id="guide-card" class="card guide-card">
       <!-- 단계 진행 막대: 단계 수만큼 <i>, 지나온 단계는 .on (guide.js render) -->
