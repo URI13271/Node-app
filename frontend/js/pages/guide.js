@@ -4,13 +4,14 @@ import { getBuildings, getPlace, getWalkRoutes } from '../api.js'
 import { fractionOnPath } from '../geo.js'
 import { createMap, drawBuildings, drawMarkers, drawRoute, flyTo, renderLegend } from '../map.js'
 import { placeUrl } from '../routes.js'
-import { $, escapeHtml, loadErrorMessage, param } from '../util.js'
+import { $, CATEGORY_LABEL, escapeHtml, loadErrorMessage, param } from '../util.js'
 
 // 1. 주소 값, 화면 상태
 const placeId = Number(param('id'))
 const startAtStep = param('start') === '1'
 // step: -1 도착 방향 개요, 0..n-1 단계, n 도착 완료
-const state = { place: null, buildings: null, routes: [], route: null, step: -1, error: '' }
+// infoOpen: 위 요약 카드를 펼쳐 장소 정보(주소, 설명, 입구, 주차장)를 보여 주는지. [장소 정보] 버튼, 카드의 [장소 정보 ▾] 로 연다
+const state = { place: null, buildings: null, routes: [], route: null, step: -1, error: '', infoOpen: false }
 const map = createMap($('#map'))
 // 지도 출처 표기(i)는 오른쪽 아래. 폰 폭에서는 안내 카드가 그 자리를 덮으므로 카드 높이를 CSS 변수로 넘겨 그 위로 올린다
 const guideCard = $('#guide-card')
@@ -93,7 +94,35 @@ function renderSummary() {
   }
   const parking = place.parking_lots?.find((item) => item.id === state.route.parking_lot_id)
   const entrance = activeEntrance()
-  summary.innerHTML = `<b>${escapeHtml(place.name)}</b><span>${escapeHtml(parking?.name || '주차장')}에서 ${escapeHtml(entrance?.name || '입구')}까지 · 약 ${Math.round(state.route.distance_m)}m · ${state.route.walk_time_min}분</span>`
+  const open = state.infoOpen
+  summary.innerHTML = `<div class="summary-head"><b>${escapeHtml(place.name)}</b>`
+    + `<button class="summary-toggle" type="button" data-action="toggle-info" aria-expanded="${open}">장소 정보 ${open ? '▴' : '▾'}</button></div>`
+    + `<span>${escapeHtml(parking?.name || '주차장')}에서 ${escapeHtml(entrance?.name || '입구')}까지 · 약 ${Math.round(state.route.distance_m)}m · ${state.route.walk_time_min}분</span>`
+    + (open ? placeDetailHtml(place) : '')
+  $('#btn-detail').setAttribute('aria-expanded', String(open))
+  $('#btn-detail').textContent = open ? '장소 정보 접기' : '장소 정보'
+}
+
+/** 펼친 요약 카드에 넣는 장소 정보. 장소 상세 화면의 정보 카드와 같은 내용 + 상세 화면 링크(주차장, 내비) */
+function placeDetailHtml(place) {
+  const category = CATEGORY_LABEL[place.category] || '기타'
+  const entrances = (place.entrances || []).map((e) => escapeHtml(e.name)).join(', ')
+  const lots = (place.parking_lots || []).map((l) => escapeHtml(l.name)).join(', ')
+  return `<div class="summary-detail">
+    <span class="chip">${escapeHtml(category)}</span>
+    ${place.address ? `<p>${escapeHtml(place.address)}</p>` : ''}
+    ${place.description ? `<p>${escapeHtml(place.description)}</p>` : ''}
+    <dl>
+      <dt>입구 ${place.entrances?.length || 0}곳</dt><dd>${entrances || '-'}</dd>
+      <dt>주차장 ${place.parking_lots?.length || 0}곳</dt><dd>${lots || '-'}</dd>
+    </dl>
+    <a class="summary-link" href="${placeUrl(placeId)}">장소 상세 화면으로 (주차장, 내비) →</a>
+  </div>`
+}
+
+function toggleInfo() {
+  state.infoOpen = !state.infoOpen
+  renderSummary()
 }
 
 /** 진행 막대, 큰 번호와 문장, 버튼, 지도를 한 번에 맞춘다 */
@@ -170,7 +199,6 @@ async function load() {
   }
   drawPlaceMarkers()
   renderLegend($('#map-legend'), ['entrance', 'landmark', 'route'])
-  $('#btn-detail').href = placeUrl(placeId)
 
   if (routeResult.status === 'rejected') {
     state.error = loadErrorMessage(routeResult.reason)
@@ -193,6 +221,10 @@ async function load() {
 
 // 4. 이벤트
 function bind() {
+  $('#btn-detail').addEventListener('click', toggleInfo)
+  $('#guide-summary').addEventListener('click', (event) => {
+    if (event.target.closest('[data-action="toggle-info"]')) toggleInfo()
+  })
   $('#btn-prev').addEventListener('click', () => {
     state.step = Math.max(-1, state.step - 1)
     render()

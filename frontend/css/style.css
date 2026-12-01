@@ -184,6 +184,17 @@ h2 { font-size: 15px; margin: 0 0 8px; }
 .guide-top { position: absolute; z-index: 8; top: calc(66px + env(safe-area-inset-top, 0px)); left: 12px; right: 64px; display: flex; flex-direction: column; gap: 8px; }
 .guide-summary { padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; font-size: 12px; }
 .guide-summary b { font-size: 14px; }
+/* 요약 카드 펼침(장소 정보): 높이가 커지면 카드 안에서 스크롤. 지도를 너무 가리지 않게 화면 높이의 45% 까지 */
+.guide-summary { max-height: 45vh; overflow-y: auto; }
+.summary-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.summary-toggle { flex: 0 0 auto; min-height: 30px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface-2); color: var(--muted); font: 600 11.5px var(--font); cursor: pointer; }
+.summary-toggle[aria-expanded="true"] { border-color: var(--accent); color: var(--accent); }
+.summary-detail { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin-top: 8px; padding-top: 10px; border-top: 1px solid var(--line); }
+.summary-detail p { margin: 0; color: var(--muted); font-size: 12.5px; line-height: 1.5; }
+.summary-detail dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; margin: 2px 0 0; font-size: 12px; }
+.summary-detail dt { color: var(--fg); font-weight: 600; white-space: nowrap; }
+.summary-detail dd { margin: 0; color: var(--muted); }
+.summary-link { margin-top: 2px; color: var(--accent); font-size: 12.5px; font-weight: 600; text-decoration: none; }
 /* 경로 선택 칩: 옆으로 넘치면 다음 줄로 (가로 스크롤 막대 없이 모두 보이게). 칩 하나가 칸보다 길면 칩 안에서 줄바꿈 */
 .route-switcher { display: flex; flex-wrap: wrap; gap: 6px; }
 .route-chip { flex: 0 1 auto; max-width: 100%; min-height: 36px; padding: 6px 12px; text-align: left; word-break: keep-all; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); color: var(--fg); font: 500 12px/1.35 var(--font); }
