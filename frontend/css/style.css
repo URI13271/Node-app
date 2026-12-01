@@ -90,6 +90,12 @@ h2 { font-size: 15px; margin: 0 0 8px; }
 .place-address, .place-description, .parking-detail { margin: 8px 0 0; color: var(--muted); font-size: 13.5px; line-height: 1.5; }
 .place-meta { display: flex; flex-wrap: wrap; gap: 8px 14px; margin-top: 12px; color: var(--muted); font-size: 12px; }
 .parking-card { border: 1px solid var(--line); box-shadow: none; }
+/* 선택된 주차장(내비 목적지): 강조색 테두리 + 안내 문구 + "3D 안내 시작 지점" */
+.parking-card.selected { border: 1.5px solid var(--accent); }
+.parking-card.selected .parking-heading b { font-size: 16px; }
+.parking-selected-note { margin: 8px 0 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
+.parking-guide-start { display: flex; align-items: center; gap: 5px; margin: 10px 0 0; color: var(--accent); font-size: 13px; font-weight: 500; }
+.check-icon { flex: 0 0 auto; }
 .parking-route { margin-top: 10px; }
 .parking-route-empty { margin: 8px 0 0; color: var(--muted); font-size: 13px; }
 .actions .parking-route { display: inline-flex; }

@@ -17,6 +17,11 @@ const arrivalBox = $('#arrival-check')
 
 // 2. 그리기
 
+// 동그라미 체크 아이콘 (선택된 주차장 카드의 "3D 안내 시작 지점"). 색은 글자색(currentColor)을 따른다
+const CHECK_ICON = '<svg class="check-icon" viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">'
+  + '<circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" stroke-width="1.4"/>'
+  + '<path d="M5.2 8.2l1.9 1.9 3.7-3.9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+
 /** 이 주차장에서 출발하는 첫 도보 경로. 없으면 null */
 function routeForParking(parkingLotId) {
   return state.routes.find((route) => route.parking_lot_id === parkingLotId) || null
@@ -51,8 +56,11 @@ function renderPlace() {
 
   const routesByLot = new Map()
   for (const route of state.routes) routesByLot.set(route.parking_lot_id, (routesByLot.get(route.parking_lot_id) || 0) + 1)
-  // 주차장은 priority 순서. 내비 목적지 주차장(navigation_target)에는 "내비 목적지" 칩을 붙인다
+  // 주차장은 priority 순서. 내비 목적지 주차장(navigation_target)은 선택된 카드(.selected)로 보여 준다.
+  // "3D 안내 시작 지점" 표시는 아래 [3D 안내 시작] 버튼이 쓰는 경로의 주차장에 붙인다 (보통 내비 목적지와 같다)
   const parkingLots = [...(place.parking_lots || [])].sort((a, b) => a.priority - b.priority)
+  const targetLotId = place.navigation_target?.parking_lot_id
+  const guideRoute = routeForParking(targetLotId) || state.routes[0] || null
   parkingList.innerHTML = parkingLots.length ? parkingLots.map((lot) => {
     const route = routeForParking(lot.id)
     const routeCount = routesByLot.get(lot.id) || 0
@@ -61,9 +69,13 @@ function renderPlace() {
       lot.is_free == null ? '' : lot.is_free ? '무료' : '유료',
       lot.description || '',
     ].filter(Boolean).map(escapeHtml).join(' · ')
-    return `<li class="card parking-card">
-      <div class="parking-heading"><b>${escapeHtml(lot.name)}</b>${lot.id === place.navigation_target?.parking_lot_id ? '<span class="chip">내비 목적지</span>' : ''}</div>
+    const selected = lot.id === targetLotId
+    const guideStart = lot.id === guideRoute?.parking_lot_id
+    return `<li class="card parking-card${selected ? ' selected' : ''}"${selected ? ' aria-current="true"' : ''}>
+      <div class="parking-heading"><b>${escapeHtml(lot.name)}</b></div>
+      ${selected ? '<p class="parking-selected-note">선택한 주차장까지 외부 내비게이션으로 이동합니다.</p>' : ''}
       ${details ? `<p class="parking-detail">${details}</p>` : ''}
+      ${guideStart ? `<p class="parking-guide-start">${CHECK_ICON}3D 안내 시작 지점</p>` : ''}
       ${routeCount
         ? `<a class="btn btn-sm parking-route" href="${routeGuideUrl(route)}">입구까지 3D 안내${routeCount > 1 ? ` · 경로 ${routeCount}개` : ''}</a>`
         : '<p class="parking-route-empty">입구까지 도보 경로를 준비 중입니다.</p>'}
