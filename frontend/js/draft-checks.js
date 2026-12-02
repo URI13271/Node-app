@@ -34,6 +34,18 @@ export function emptyCameraFields(camera) {
   return CAMERA_FIELDS.filter((field) => empty(camera[field]))
 }
 
+/**
+ * 저장할 때 보낼 카메라 (API StepIn.camera). emptyCameraFields 와 같은 기준을 쓴다 (BUG-UI-03).
+ *  - 카메라 없음, 또는 세 칸이 모두 빔 → null (서버 자동 카메라). Number('') 가 0 이 되어 0, 0, 0 으로 저장되던 문제를 막는다
+ *  - 그 밖에는 세 칸을 숫자로. 일부만 빈 카메라는 checkDraft 가 먼저 막는다
+ */
+export function serializeCamera(camera) {
+  if (!camera) return null
+  const empty = (value) => value === null || value === undefined || value === ''
+  if (CAMERA_FIELDS.every((field) => empty(camera[field]))) return null
+  return { bearing: Number(camera.bearing), pitch: Number(camera.pitch), zoom: Number(camera.zoom) }
+}
+
 /** 단계 위치를 [경도, 위도]로. GeoJSON Point 와 좌표 배열 둘 다 받는다 */
 function stepPoint(step) {
   const point = step?.location?.coordinates || step?.location

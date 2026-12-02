@@ -2,7 +2,7 @@
 // 흐름: 키 확인 → 장소, 경로 고르기 → 단계 편집 → 저장 전 검사 → PUT(전체) 또는 PATCH(한 단계) → 409 면 비교 화면
 import { checkAdminKey, getBuildings, getPlace, getPlaces, getWalkRoutes, patchStep, replaceSteps } from '../api.js'
 import { adminKey, drafts } from '../admin-store.js'
-import { checkDraft, cleanInstruction } from '../draft-checks.js'
+import { checkDraft, cleanInstruction, serializeCamera } from '../draft-checks.js'
 import { fractionOnPath, pointAlong } from '../geo.js'
 import { createMap, drawBuildings, drawDraftSteps, drawMarkers, drawRoute, flyTo, renderLegend } from '../map.js'
 import { PAGE, guideUrl } from '../routes.js'
@@ -325,16 +325,14 @@ function showValidation(issues) {
   setMessage(editorStatus, issues.map((item) => item.message).join(' '), 'error')
 }
 
-/** API 명세 3.7 StepIn 모양으로 바꾼다. 자동 카메라는 camera: null (서버 기본 카메라) */
+/** API 명세 3.7 StepIn 모양으로 바꾼다. 자동 카메라와 세 칸이 모두 빈 카메라는 camera: null (서버 기본 카메라) */
 function serializedSteps() {
   return state.steps.map((step, index) => ({
     step_order: index + 1,
     instruction: cleanInstruction(step.instruction),
     landmark_id: step.landmark_id == null || step.landmark_id === '' ? null : Number(step.landmark_id),
     location: { type: 'Point', coordinates: [...step.location.coordinates] },
-    camera: step.camera ? {
-      bearing: Number(step.camera.bearing), pitch: Number(step.camera.pitch), zoom: Number(step.camera.zoom),
-    } : null,
+    camera: serializeCamera(step.camera),
   }))
 }
 
@@ -484,9 +482,7 @@ async function patchOne(index) {
     setMessage(editorStatus, invalid.message, 'error')
     return
   }
-  const camera = step.camera ? {
-    bearing: Number(step.camera.bearing), pitch: Number(step.camera.pitch), zoom: Number(step.camera.zoom),
-  } : null
+  const camera = serializeCamera(step.camera) // 세 칸이 모두 비면 null (자동 카메라)
   try {
     const updated = await patchStep(step.id, {
       expected_updated_at: state.baseVersion,
@@ -502,6 +498,8 @@ async function patchOne(index) {
       camera: updated.camera,
       camera_is_default: updated.camera_is_default,
     })
+    // 빈 칸으로 저장해 자동 카메라가 됐으면 편집 화면도 "자동 카메라" 체크 상태로 맞춘다
+    if (!camera) step.camera = null
     state.route.updated_at = updated.walk_route_updated_at
     state.baseVersion = updated.walk_route_updated_at
     state.routes = state.routes.map((item) => item.id === state.route.id ? state.route : item)

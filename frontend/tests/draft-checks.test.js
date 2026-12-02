@@ -1,7 +1,7 @@
 // js/draft-checks.js 단위 테스트 (프론트 작성 가이드 7.5 규칙)
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { MIN_STEP_GAP_M, MAX_INSTRUCTION_CHARS, checkDraft, cleanInstruction, emptyCameraFields, instructionIssues } from '../js/draft-checks.js'
+import { MIN_STEP_GAP_M, MAX_INSTRUCTION_CHARS, checkDraft, cleanInstruction, emptyCameraFields, instructionIssues, serializeCamera } from '../js/draft-checks.js'
 
 test('최소 단계 간격은 3m, 문장은 200자까지', () => {
   assert.equal(MIN_STEP_GAP_M, 3)
@@ -63,4 +63,18 @@ test('checkDraft: 이웃한 두 단계가 3m 미만이면 warning', () => {
   ], [[0, 0], [0.004, 0]])
   assert.equal(issues[0].level, 'warning')
   assert.match(issues[0].message, /거의 같습니다/)
+})
+
+test('serializeCamera: 세 칸이 모두 빈 카메라는 null(자동 카메라), 0 으로 바꾸지 않는다 (BUG-UI-03)', () => {
+  assert.equal(serializeCamera(null), null)
+  assert.equal(serializeCamera({ bearing: '', pitch: '', zoom: '' }), null, '자동 카메라를 끄고 칸을 비운 채 저장')
+  assert.equal(serializeCamera({ bearing: null, pitch: undefined, zoom: '' }), null)
+  assert.deepEqual(serializeCamera({ bearing: 168.2, pitch: 60, zoom: 17.5 }), { bearing: 168.2, pitch: 60, zoom: 17.5 })
+  assert.deepEqual(serializeCamera({ bearing: 0, pitch: 0, zoom: 16 }), { bearing: 0, pitch: 0, zoom: 16 }, '0 은 빈 칸이 아니다')
+  // 검사와 같은 기준: 검사가 통과시키는(빈 칸 목록이 비는) 카메라만 저장된다
+  for (const camera of [{ bearing: '', pitch: '', zoom: '' }, { bearing: 10, pitch: 20, zoom: 17 }]) {
+    assert.deepEqual(emptyCameraFields(camera), [])
+    const saved = serializeCamera(camera)
+    assert.ok(saved === null || Object.values(saved).every(Number.isFinite))
+  }
 })
