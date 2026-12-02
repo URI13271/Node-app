@@ -36,7 +36,7 @@ test('checkDraft: 카메라 칸이 일부 비면 error', () => {
     { instruction: '둘째 단계', location: { coordinates: [0.003, 0] }, camera: null },
   ], [[0, 0], [0.004, 0]])
   assert.deepEqual(issues.map((issue) => [issue.step, issue.level]), [[1, 'error']])
-  assert.match(issues[0].message, /pitch/)
+  assert.match(issues[0].message, /기울기 칸이 비어/) // 화면 입력 칸 이름과 같게 (pitch 가 아니라 기울기)
 })
 
 test('checkDraft: 카메라 값은 API 범위 안이어야 한다', () => {
@@ -45,6 +45,11 @@ test('checkDraft: 카메라 값은 API 범위 안이어야 한다', () => {
     { instruction: '둘째 단계', location: { coordinates: [0.001, 0] }, camera: { bearing: 180, pitch: 86, zoom: 18 } },
   ], [[0, 0], [0.002, 0]])
   assert.equal(issues.filter((issue) => issue.field === 'camera').length, 2)
+  // 칸 이름은 화면과 같은 한글, 허용 범위도 함께 알려 준다
+  assert.deepEqual(issues.filter((issue) => issue.field === 'camera').map((issue) => issue.message), [
+    '1단계 카메라의 방향 값이 허용 범위(0 이상 360 미만)를 벗어났습니다.',
+    '2단계 카메라의 기울기 값이 허용 범위(0~85)를 벗어났습니다.',
+  ])
 })
 
 test('checkDraft: 단계 위치가 뒤로 가면 warning', () => {

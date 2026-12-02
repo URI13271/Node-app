@@ -9,6 +9,9 @@ export const MIN_STEP_GAP_M = 3
 // 서버 규칙: 제어 문자를 지우고 앞뒤 공백을 뺀 뒤 1~200자 (API 명세서 3.7)
 export const MAX_INSTRUCTION_CHARS = 200
 const CAMERA_FIELDS = ['bearing', 'pitch', 'zoom']
+// 오류 문구에 쓰는 칸 이름과 허용 범위. 관리자 화면 입력 칸 이름(방향, 기울기, 확대)과 같게 한다
+export const CAMERA_FIELD_LABEL = { bearing: '방향', pitch: '기울기', zoom: '확대' }
+const CAMERA_RANGE_TEXT = { bearing: '0 이상 360 미만', pitch: '0~85', zoom: '0~22' }
 
 /** 서버(domain/steps.py)와 같은 방식으로 문장 정리: 탭, 줄바꿈을 뺀 제어 문자를 지우고 앞뒤 공백을 뺀다 */
 export function cleanInstruction(text) {
@@ -75,7 +78,7 @@ export function checkDraft(steps, path) {
     const missing = emptyCameraFields(step.camera)
     if (missing.length) {
       const field = missing[0]
-      out.push({ step: index + 1, level: 'error', field: 'camera', message: `${index + 1}단계 카메라의 ${field} 칸이 비어 있습니다.` })
+      out.push({ step: index + 1, level: 'error', field: 'camera', message: `${index + 1}단계 카메라의 ${CAMERA_FIELD_LABEL[field]} 칸이 비어 있습니다.` })
     }
     if (step.camera) {
       const limits = { bearing: [0, 360, false], pitch: [0, 85, true], zoom: [0, 22, true] }
@@ -84,7 +87,7 @@ export function checkDraft(steps, path) {
         if (value === '' || value === null || value === undefined) continue
         const number = Number(value)
         if (!Number.isFinite(number) || number < min || (inclusiveMax ? number > max : number >= max)) {
-          out.push({ step: index + 1, level: 'error', field: 'camera', message: `${index + 1}단계 카메라의 ${field} 값이 허용 범위를 벗어났습니다.` })
+          out.push({ step: index + 1, level: 'error', field: 'camera', message: `${index + 1}단계 카메라의 ${CAMERA_FIELD_LABEL[field]} 값이 허용 범위(${CAMERA_RANGE_TEXT[field]})를 벗어났습니다.` })
         }
       }
     }
