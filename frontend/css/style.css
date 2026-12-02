@@ -100,7 +100,7 @@ h2 { font-size: 15px; margin: 0 0 8px; }
 .parking-selected-note { margin: 8px 0 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
 .parking-guide-start { display: flex; align-items: center; gap: 5px; margin: 10px 0 0; color: var(--accent); font-size: 13px; font-weight: 500; }
 .check-icon { flex: 0 0 auto; }
-.parking-route { margin-top: 10px; }
+.parking-route { margin-top: 10px; min-height: 44px; } /* .btn-sm 이지만 자주 누르는 버튼이라 터치 대상 44px (N-01, BUG-UI-02) */
 .parking-route-empty { margin: 8px 0 0; color: var(--muted); font-size: 13px; }
 .actions .parking-route { display: inline-flex; }
 .navi-options { margin: 14px 0; }
@@ -128,7 +128,7 @@ h2 { font-size: 15px; margin: 0 0 8px; }
 .arrival-overlay .actions { margin-top: 12px; }
 .arrival-head { display: flex; align-items: flex-start; gap: 8px; }
 .arrival-head p { flex: 1; margin: 2px 0 0; font-size: 15px; line-height: 1.5; }
-.arrival-close { flex: 0 0 auto; width: 36px; height: 36px; margin: -6px -6px 0 0; border: 0; border-radius: 10px; background: transparent;
+.arrival-close { flex: 0 0 auto; width: 44px; height: 44px; margin: -10px -10px 0 0; border: 0; border-radius: 10px; background: transparent;
   color: var(--muted); font-size: 22px; line-height: 1; cursor: pointer; }
 .arrival-close:hover { background: var(--surface-2); color: var(--fg); }
 /* 안내가 떠 있는 동안은 맨 아래 내용(버튼, 푸터)을 카드 위로 스크롤할 수 있게 여백을 둔다 */
@@ -189,7 +189,7 @@ h2 { font-size: 15px; margin: 0 0 8px; }
 /* 요약 카드 펼침(장소 정보): 높이가 커지면 카드 안에서 스크롤. 지도를 너무 가리지 않게 화면 높이의 45% 까지 */
 .guide-summary { max-height: 45vh; overflow-y: auto; }
 .summary-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.summary-toggle { flex: 0 0 auto; min-height: 30px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface-2); color: var(--muted); font: 600 11.5px var(--font); cursor: pointer; }
+.summary-toggle { flex: 0 0 auto; min-height: 44px; padding: 4px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface-2); color: var(--muted); font: 600 11.5px var(--font); cursor: pointer; }
 .summary-toggle[aria-expanded="true"] { border-color: var(--accent); color: var(--accent); }
 .summary-detail { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin-top: 8px; padding-top: 10px; border-top: 1px solid var(--line); }
 .summary-detail p { margin: 0; color: var(--muted); font-size: 12.5px; line-height: 1.5; }
@@ -199,7 +199,7 @@ h2 { font-size: 15px; margin: 0 0 8px; }
 .summary-link { margin-top: 2px; color: var(--accent); font-size: 12.5px; font-weight: 600; text-decoration: none; }
 /* 경로 선택 칩: 옆으로 넘치면 다음 줄로 (가로 스크롤 막대 없이 모두 보이게). 칩 하나가 칸보다 길면 칩 안에서 줄바꿈 */
 .route-switcher { display: flex; flex-wrap: wrap; gap: 6px; }
-.route-chip { flex: 0 1 auto; max-width: 100%; min-height: 36px; padding: 6px 12px; text-align: left; word-break: keep-all; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); color: var(--fg); font: 500 12px/1.35 var(--font); }
+.route-chip { flex: 0 1 auto; max-width: 100%; min-height: 44px; padding: 6px 12px; text-align: left; word-break: keep-all; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); color: var(--fg); font: 500 12px/1.35 var(--font); }
 .route-chip.selected { border-color: var(--accent); color: var(--accent); }
 .guide-card { max-height: 52vh; overflow-y: auto; }
 .guide-card .legend { margin-bottom: 0; }
@@ -289,7 +289,7 @@ html:has(.home-app), body:has(.home-app) { background: var(--bg); color: var(--f
 .home-app.is-searching .search-note { display: none; } /* 한 번 검색하면 예시 문구는 숨긴다 (화면 배치와 상관없이) */
 .install-row { display: flex; align-items: center; gap: 13px; margin: 12px 4px 0; } /* 상단 바 바로 아래 */
 .install-row p { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.5; }
-.install-button { min-height: 42px; padding: 0 14px; border: 1px solid rgba(113,102,232,.2); border-radius: 13px; background: var(--glass); color: var(--accent); font: 600 12px var(--font); cursor: pointer; }
+.install-button { min-height: 44px; padding: 0 14px; border: 1px solid rgba(113,102,232,.2); border-radius: 13px; background: var(--glass); color: var(--accent); font: 600 12px var(--font); cursor: pointer; }
 .install-button span { margin-left: 7px; font-size: 15px; }
 .install-button:hover { background: var(--surface); box-shadow: 0 7px 20px rgba(113,102,232,.12); }
 .hero-visual { min-width: 0; margin: 0; }
