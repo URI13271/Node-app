@@ -166,6 +166,8 @@ h2 { font-size: 15px; margin: 0 0 8px; }
 .mk-icon .fg { fill: #fff; }
 .mk-icon .edge { stroke: #fff; stroke-width: 1.5; }
 .mk { display: flex; flex-direction: column; align-items: center; pointer-events: none; }
+/* 고른 경로가 아닌 입구는 흐리게 (3D 안내). 바깥 요소의 opacity 는 MapLibre 가 다시 쓰므로 안쪽 아이콘과 이름에 준다 */
+.mk.mk-dim > * { opacity: .45; }
 .mk-label { margin-top: 2px; padding: 1px 6px; border-radius: 6px; background: var(--surface); color: var(--fg);
   font-size: 11.5px; font-weight: 600; white-space: nowrap; box-shadow: 0 1px 4px rgba(0, 0, 0, .25); }
 /* 지도 출처 표기 (MapLibre AttributionControl, js/map.js ATTRIBUTION_OPTIONS).
