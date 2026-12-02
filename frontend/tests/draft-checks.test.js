@@ -1,7 +1,7 @@
 // js/draft-checks.js 단위 테스트 (프론트 작성 가이드 7.5 규칙)
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { MIN_STEP_GAP_M, MAX_INSTRUCTION_CHARS, checkDraft, cleanInstruction, emptyCameraFields, instructionIssues, serializeCamera } from '../js/draft-checks.js'
+import { MIN_STEP_GAP_M, MAX_INSTRUCTION_CHARS, checkDraft, cleanInstruction, emptyCameraFields, instructionIssues, serializeCamera, stepErrors } from '../js/draft-checks.js'
 
 test('최소 단계 간격은 3m, 문장은 200자까지', () => {
   assert.equal(MIN_STEP_GAP_M, 3)
@@ -77,4 +77,18 @@ test('serializeCamera: 세 칸이 모두 빈 카메라는 null(자동 카메라)
     const saved = serializeCamera(camera)
     assert.ok(saved === null || Object.values(saved).every(Number.isFinite))
   }
+})
+
+test('stepErrors: 한 단계 저장 검사도 실제 단계 번호로 알린다 (BUG-UI-05)', () => {
+  const at = (lng) => ({ type: 'Point', coordinates: [lng, 35.153] })
+  const steps = [
+    { instruction: '1단계 문장', location: at(128.0990), camera: null },
+    { instruction: '2단계 문장', location: at(128.0995), camera: { bearing: 90, pitch: '', zoom: 17 } },
+    { instruction: '', location: at(128.1000), camera: null },
+  ]
+  const second = stepErrors(steps, 1, null)
+  assert.ok(second.length > 0)
+  assert.ok(second.every((item) => item.step === 2 && item.message.startsWith('2단계')), JSON.stringify(second))
+  assert.ok(stepErrors(steps, 2, null).every((item) => item.message.startsWith('3단계')))
+  assert.deepEqual(stepErrors(steps, 0, null), [], '1단계는 문제 없음 (다른 단계 오류, 단계 수 오류는 섞이지 않는다)')
 })

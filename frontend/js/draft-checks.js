@@ -108,3 +108,13 @@ export function checkDraft(steps, path) {
   })
   return out
 }
+
+/**
+ * 한 단계만 저장(PATCH)할 때 그 단계의 오류. 전체 초안으로 검사해 단계 번호를 실제 순서대로 맞춘다 (BUG-UI-05).
+ * 단계 하나만 checkDraft 에 넘기면 몇 번째 단계든 "1단계 …" 로 나왔다. 단계 수 오류(step 0)는 한 단계 저장과 관계없어 뺀다
+ * @param {Array} steps  편집 중인 전체 단계
+ * @param {number} index  저장할 단계의 0부터 센 위치
+ */
+export function stepErrors(steps, index, path) {
+  return checkDraft(steps, path).filter((item) => item.level === 'error' && item.step === index + 1)
+}

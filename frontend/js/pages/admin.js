@@ -2,7 +2,7 @@
 // 흐름: 키 확인 → 장소, 경로 고르기 → 단계 편집 → 저장 전 검사 → PUT(전체) 또는 PATCH(한 단계) → 409 면 비교 화면
 import { checkAdminKey, getBuildings, getPlace, getPlaces, getWalkRoutes, patchStep, replaceSteps } from '../api.js'
 import { adminKey, drafts } from '../admin-store.js'
-import { checkDraft, cleanInstruction, serializeCamera } from '../draft-checks.js'
+import { checkDraft, cleanInstruction, serializeCamera, stepErrors } from '../draft-checks.js'
 import { fractionOnPath, pointAlong } from '../geo.js'
 import { createMap, drawBuildings, drawDraftSteps, drawMarkers, drawRoute, flyTo, renderLegend } from '../map.js'
 import { PAGE, guideUrl } from '../routes.js'
@@ -477,7 +477,7 @@ async function patchOne(index) {
   const author = getAuthor()
   if (!author) return
   const otherStepsDirty = state.steps.some((item, itemIndex) => itemIndex !== index && differsFromOriginal(item))
-  const invalid = checkDraft([step], routePath()).find((item) => item.level === 'error' && item.field !== 'steps')
+  const invalid = stepErrors(state.steps, index, routePath())[0] // 단계 번호가 실제 순서로 나오게 전체 초안으로 검사
   if (invalid) {
     setMessage(editorStatus, invalid.message, 'error')
     return
