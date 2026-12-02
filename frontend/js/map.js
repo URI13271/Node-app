@@ -105,6 +105,7 @@ function attachCompassToggle(map, container) {
   }, true)
   map.on('moveend', setTitle) // 버튼 설명을 지금 상태에 맞춘다 (내려다보는 중이면 "기본 시점으로 돌아가기")
   map.once('load', setTitle)
+  setTitle() // 지도가 늦게 떠도 처음부터 한글 설명 (MapLibre 기본값 "Reset bearing to north" 대신)
 }
 
 /** 출처 표기 위치: 모든 지도에서 오른쪽 아래.
@@ -521,7 +522,8 @@ export function drawRoute(map, route, doneFraction = 0) {
 
 /**
  * 주차장, 입구, 랜드마크 마커 (F-03). 마커는 DOM 이라 스타일을 바꿔도 남고, 지도가 뜨기 전에 더해도 된다.
- * options.activeEntranceId 가 있으면 다른 입구는 흐리게 표시한다
+ * options.activeEntranceId 가 있으면 다른 입구는 흐리게 표시한다 (class mk-dim, css/style.css).
+ * 마커 요소의 style.opacity 는 MapLibre Marker 가 지도에 붙일 때와 지도를 움직일 때 1 로 다시 쓰므로 쓰지 않는다 (BUG-UI-01)
  */
 export function drawMarkers(map, place, options = {}) {
   if (!map) return
@@ -538,7 +540,7 @@ export function drawMarkers(map, place, options = {}) {
     const coordinates = item.location?.coordinates
     if (!Array.isArray(coordinates)) continue
     const el = markerElement(kind, item.name)
-    if (kind === 'entrance' && options.activeEntranceId != null && item.id !== options.activeEntranceId) el.style.opacity = '0.45'
+    if (kind === 'entrance' && options.activeEntranceId != null && item.id !== options.activeEntranceId) el.classList.add('mk-dim')
     data.markers.push(new maplibregl.Marker({ element: el, anchor: 'bottom' }).setLngLat(coordinates).addTo(map))
   }
 }
