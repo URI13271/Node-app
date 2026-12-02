@@ -105,6 +105,7 @@ function attachCompassToggle(map, container) {
   }, true)
   map.on('moveend', setTitle) // 버튼 설명을 지금 상태에 맞춘다 (내려다보는 중이면 "기본 시점으로 돌아가기")
   map.once('load', setTitle)
+  setTitle() // 지도가 늦게 떠도 처음부터 한글 설명 (MapLibre 기본값 "Reset bearing to north" 대신)
 }
 
 /** 출처 표기 위치: 모든 지도에서 오른쪽 아래.
