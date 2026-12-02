@@ -210,6 +210,7 @@ h2 { font-size: 15px; margin: 0 0 8px; }
 .admin-app { padding-bottom: 32px; }
 .admin-app > .topbar { margin-bottom: 18px; }
 .admin-app > .topbar b { flex: 1; }
+.admin-app > .topbar .btn-sm { min-height: 44px; } /* "키 지우기": 관리자 화면도 터치 대상 44px (N-01, BUG-UI-04) */
 .key-form { padding: 16px; border: 1px solid var(--line); border-radius: 14px; }
 .key-form .notice { margin: 4px 0 0; }
 .admin-editor { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; }
@@ -223,7 +224,7 @@ h2 { font-size: 15px; margin: 0 0 8px; }
 .step-card-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .step-card-heading h2 { margin: 0; font-size: 16px; }
 .step-order-actions { display: flex; gap: 4px; }
-.step-order-actions .btn-sm { min-width: 36px; min-height: 36px; padding: 4px 8px; }
+.step-order-actions .btn-sm { min-width: 44px; min-height: 44px; padding: 4px 8px; }
 .step-instruction { resize: vertical; line-height: 1.5; }
 .position-slider { width: 100%; accent-color: var(--accent); }
 .position-value { float: right; font: 500 12px var(--mono); }
@@ -233,7 +234,7 @@ h2 { font-size: 15px; margin: 0 0 8px; }
 .camera-fields[hidden] { display: none; }
 .camera-fields .label { display: flex; flex-direction: column; gap: 4px; }
 .camera-fields .input { padding: 8px; font-size: 13px; }
-.patch-step { align-self: flex-end; min-height: 36px; }
+.patch-step { align-self: flex-end; min-height: 44px; }
 #draft-recovery p { margin: 6px 0; font-size: 12px; }
 #draft-recovery .actions { margin-top: 6px; }
 .conflict-list { display: flex; flex-direction: column; gap: 8px; max-height: 46vh; overflow: auto; }
