@@ -8,19 +8,19 @@ flowchart TB
   subgraph EXT["② 단말이 직접 쓰는 외부 서비스 (서버를 거치지 않음)"]
     direction LR
     NAVI["외부 내비 앱<br/>카카오맵, 네이버지도, 티맵<br/>딥링크로 주차장까지"]
-    TILE["지도 타일 OpenFreeMap<br/>tiles.openfreemap.org<br/>8초 안에 안 오면 저장해 둔 캠퍼스 지도"]
+    TILE["지도 타일 OpenFreeMap<br/>tiles.openfreemap.org<br/>8초 안에 안 오면<br/>저장해 둔 캠퍼스 지도로"]
   end
   subgraph SRV["③ 서버 1대 (Docker Compose)"]
     direction LR
-    RP["리버스 프록시 (운영 시, 시연은 cloudflared)<br/>TLS 종료, gzip<br/>모든 경로를 그대로 majunggil-api 로"]
-    API["majunggil-api<br/>Python 3.12, FastAPI, Uvicorn<br/>API + 화면 파일(frontend/) 함께 제공"]
+    RP["리버스 프록시 (운영할 때)<br/>시연은 cloudflared 터널<br/>TLS 종료, gzip<br/>모든 경로를 majunggil-api 로"]
+    API["majunggil-api<br/>Python 3.12, FastAPI, Uvicorn<br/>API와 화면 파일(frontend/)<br/>함께 제공"]
     DB[("majunggil-db<br/>PostgreSQL 16 + PostGIS 3.4")]
     RP --> API
     API -- "SQLAlchemy Core + GeoAlchemy2<br/>psycopg 3, 앱 계정 (DDL 없음)" --> DB
   end
-  SEED["④ 시드 적재, 마이그레이션<br/>scripts/migrate.py, load_seed.py<br/>소유자 계정, 데이터 담당이 실행"]
+  SEED["④ 시드 적재, 마이그레이션<br/>scripts/migrate.py, load_seed.py<br/>소유자 계정,<br/>데이터 담당이 실행"]
 
-  T -- "HTTPS GET (공개)" --> RP
+  T -- "HTTPS GET<br/>(공개)" --> RP
   A -- "HTTPS + X-Admin-Key (PUT, PATCH)" --> RP
   T -. "딥링크" .-> NAVI
   T -. "타일 요청" .-> TILE
