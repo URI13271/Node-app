@@ -12,7 +12,8 @@
   <link rel="stylesheet" href="/css/style.css" />
 </head>
 <body>
-  <div class="app admin-app">
+  <!-- 넓은 화면(821px 이상)은 홈과 같은 폭(최대 1240px)에 왼쪽 설정과 지도, 오른쪽 단계 편집 두 칸. 좁은 화면은 위에서 아래로 한 줄 -->
+  <div class="app admin-app page-wide">
     <header class="topbar">
       <a class="btn btn-icon" href="/" aria-label="뒤로">←</a>
       <b>안내 문장 편집</b>
@@ -27,26 +28,32 @@
     </form>
 
     <section id="editor" class="admin-editor" hidden>
-      <label class="label" for="updated-by">작성자</label>
-      <input id="updated-by" class="input" type="text" maxlength="50" autocomplete="name" placeholder="이름을 입력하세요" />
+      <!-- 왼쪽(넓은 화면): 작성자, 장소, 경로 선택과 지도. 스크롤해도 따라온다 -->
+      <div class="admin-side">
+        <label class="label" for="updated-by">작성자</label>
+        <input id="updated-by" class="input" type="text" maxlength="50" autocomplete="name" placeholder="이름을 입력하세요" />
 
-      <label class="label" for="place-select">장소</label>
-      <select id="place-select" class="input"></select>
-      <label class="label" for="route-select">도보 경로</label>
-      <select id="route-select" class="input"></select>
-      <p id="route-meta" class="route-meta" aria-live="polite"></p>
+        <label class="label" for="place-select">장소</label>
+        <select id="place-select" class="input"></select>
+        <label class="label" for="route-select">도보 경로</label>
+        <select id="route-select" class="input"></select>
+        <p id="route-meta" class="route-meta" aria-live="polite"></p>
 
-      <div id="map" class="map map-preview"></div>
-      <div id="map-legend" class="legend" aria-label="지도 범례"></div>
-      <div id="draft-recovery" class="notice" role="status" hidden></div>
-      <div id="editor-status" class="notice" role="status" hidden></div>
-      <ol id="step-list" class="list step-list"></ol>
-
-      <div class="actions admin-actions">
-        <button id="btn-add-step" class="btn" type="button">단계 추가</button>
-        <button id="btn-save" class="btn btn-primary" type="button">전체 저장 (PUT)</button>
+        <div id="map" class="map map-preview"></div>
+        <div id="map-legend" class="legend" aria-label="지도 범례"></div>
       </div>
-      <a id="btn-preview" class="btn preview-link" href="#" target="_blank" rel="noopener">여행객 화면에서 확인</a>
+      <!-- 오른쪽(넓은 화면): 안내, 단계 카드, 저장 버튼 -->
+      <div class="admin-main">
+        <div id="draft-recovery" class="notice" role="status" hidden></div>
+        <div id="editor-status" class="notice" role="status" hidden></div>
+        <ol id="step-list" class="list step-list"></ol>
+
+        <div class="actions admin-actions">
+          <button id="btn-add-step" class="btn" type="button">단계 추가</button>
+          <button id="btn-save" class="btn btn-primary" type="button">전체 저장 (PUT)</button>
+        </div>
+        <a id="btn-preview" class="btn preview-link" href="#" target="_blank" rel="noopener">여행객 화면에서 확인</a>
+      </div>
     </section>
 
     <div id="conflict-dialog" class="sheet" role="dialog" aria-modal="true" aria-labelledby="conflict-title" hidden></div>
