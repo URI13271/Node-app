@@ -20,6 +20,7 @@ erDiagram
     int arrival_radius_m "10~1000, 기본 150"
     timestamptz last_verified_at
     timestamptz created_at
+    boolean is_featured "홈 추천 장소, 기본 false (004)"
   }
   building {
     bigint id PK
@@ -29,7 +30,7 @@ erDiagram
     float height_m
     int floor_count
     boolean is_target
-    varchar source "osm, public_data, vworld, manual"
+    varchar source "osm, public_data, vworld, manual 또는 + 조합 (003)"
   }
   entrance {
     bigint id PK
@@ -76,4 +77,12 @@ erDiagram
     float camera_bearing "없으면 서버 계산"
     timestamptz updated_at
     varchar updated_by
+  }
+  walk_network_feature {
+    bigint id PK
+    varchar area_key "지역 = 시드 폴더 이름, FK 없음"
+    varchar kind "footway 등 10개 값"
+    geometry geom "kind별 Point, LineString, Polygon"
+    varchar source "osm, manual"
+    timestamptz loaded_at
   }
