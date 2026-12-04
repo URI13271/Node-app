@@ -32,7 +32,9 @@ def db_ok() -> bool:
         return False
 
 
-@router.api_route("/health", methods=["GET", "HEAD"], response_model=HealthOut)  # 모니터링 도구용으로 HEAD 도 받는다
+# 모니터링 도구용으로 HEAD 도 받는다. 한 경로에 GET, HEAD 를 함께 걸면 Swagger 작업 ID 가 겹쳐 경고가 나서 HEAD 는 문서에서 뺀다
+@router.head("/health", include_in_schema=False)
+@router.get("/health", response_model=HealthOut)
 def health():
     headers = {"Cache-Control": "no-store"}
     if db_ok():
