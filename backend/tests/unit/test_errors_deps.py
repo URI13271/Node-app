@@ -1,6 +1,6 @@
 """core/errors.py 의 invalid, not_found 와 api/deps.py 의 client_ip, request_id (BE-10). DB 없이 실행된다.
 
-require_admin 은 관리자 키 잠금(BE-13) 이후에 구현하고 tests/unit/test_http_layer.py 로 확인한다.
+require_admin 은 tests/unit/test_security.py 와 test_http_layer.py 에서 확인한다.
 """
 
 from starlette.requests import Request

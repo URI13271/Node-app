@@ -27,7 +27,7 @@ def place_camera(stored: Camera | None, nav_parking: Lnglat | None, place: Lngla
 
 def parking_camera(stored: Camera | None, parking: Lnglat, place: Lnglat,
                    fallback_bearing: float) -> tuple[Camera, bool]:
-    """주차장별 도착 방향 카메라와 camera_is_default (API 명세서 v1.1 3.3, 설계서 v2.3 2.4.5 (2)).
+    """주차장별 도착 방향 카메라와 camera_is_default (API 명세서 3.3, 설계서 2.4.5 (2)).
 
     저장값이 있으면 그 값. 없으면 "이 주차장 → 장소" 방향으로 계산한다. 우선순위 2 이하 주차장에서
     출발하는 경로도 실제로 다가가는 방향에서 본 모습이 나오게 하기 위함이다.

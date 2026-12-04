@@ -1,6 +1,6 @@
 """조회 저장소 통합 테스트 (BE-07). 테스트 고정 데이터(seed_campus)의 값과 함수별로 비교한다.
 
-place_repo 6개, building_repo 2개, walk_route_repo 조회 5개. 쓰기 함수는 BE-14 에서 따로 테스트한다.
+place_repo 6개, building_repo 2개, walk_route_repo 조회 5개. 쓰기 함수는 test_admin_repo.py 에서 테스트한다.
 """
 
 from datetime import datetime

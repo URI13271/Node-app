@@ -1,6 +1,6 @@
 """domain/ 순수 함수 단위 테스트 (설계서 2.4.5). DB 없이 실행된다.
 
-관리자 키, 요청 제한기(core/security.py) 테스트는 BE-13, BE-17 에서 따로 추가한다.
+관리자 키, 요청 제한기(core/security.py) 테스트는 tests/unit/test_security.py 에 있다.
 """
 import pytest
 

@@ -94,7 +94,7 @@ function renderPlace() {
   guideButton.href = routeGuideUrl(route)
   guideButton.setAttribute('aria-disabled', String(unavailable))
   const notice = $('#route-notice')
-  if (locationOnly) notice.textContent = '이 건물은 위치만 제공합니다. 내비 연결과 입구까지 3D 안내는 준비 중이에요.'
+  if (locationOnly) notice.textContent = '이 건물은 위치만 제공합니다. 내비 연결과 입구까지 3D 안내는 준비 중입니다.'
   notice.hidden = !unavailable
 }
 

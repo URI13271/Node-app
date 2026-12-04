@@ -1,7 +1,7 @@
 """관리자 키 비교, 실패 잠금(BE-13), 분당 요청 수 제한기(BE-17), require_admin(BE-10). DB 없이 실행된다.
 
 키 검사를 통과하면 핸들러까지 간다는 것을 GET /admin/me 의 200 으로 확인한다 (DB 를 쓰지 않는 관리자 API).
-요청 ID, 보안 헤더까지 함께 보는 전체 검사는 tests/unit/test_http_layer.py (미들웨어 BE-17 뒤에 켬).
+요청 ID, 보안 헤더까지 함께 보는 전체 검사는 tests/unit/test_http_layer.py 에 있다.
 """
 
 import pytest

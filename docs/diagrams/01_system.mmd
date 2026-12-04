@@ -1,19 +1,19 @@
 flowchart TB
   subgraph DEV["① 사용자 단말 (모바일 브라우저, PWA)"]
     direction LR
-    T["여행객 화면<br/>/ , /places/:id , /places/:id/guide"]
+    T["여행객 화면<br/>/ , /place?id= , /guide?id="]
     A["관리자 화면<br/>/admin"]
     LOC["단말 저장소, 기기 기능<br/>localStorage: 진행 중 여행<br/>sessionStorage: 관리자 키<br/>Geolocation: 도착 판정"]
   end
   subgraph EXT["② 단말이 직접 쓰는 외부 서비스 (서버를 거치지 않음)"]
     direction LR
     NAVI["외부 내비 앱<br/>카카오맵, 네이버지도, 티맵<br/>딥링크로 주차장까지"]
-    TILE["지도 타일 공급원<br/>(미정, VITE_MAP_STYLE_URL)"]
+    TILE["지도 타일 OpenFreeMap<br/>tiles.openfreemap.org<br/>8초 안에 안 오면 저장해 둔 캠퍼스 지도"]
   end
   subgraph SRV["③ 서버 1대 (Docker Compose)"]
     direction LR
-    RP["리버스 프록시<br/>TLS 종료, gzip<br/>/ → frontend/dist (정적 파일)<br/>/api, /health → majunggil-api"]
-    API["majunggil-api<br/>Python 3.12, FastAPI, Uvicorn"]
+    RP["리버스 프록시 (운영 시, 시연은 cloudflared)<br/>TLS 종료, gzip<br/>모든 경로를 그대로 majunggil-api 로"]
+    API["majunggil-api<br/>Python 3.12, FastAPI, Uvicorn<br/>API + 화면 파일(frontend/) 함께 제공"]
     DB[("majunggil-db<br/>PostgreSQL 16 + PostGIS 3.4")]
     RP --> API
     API -- "SQLAlchemy Core + GeoAlchemy2<br/>psycopg 3, 앱 계정 (DDL 없음)" --> DB

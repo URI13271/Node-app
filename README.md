@@ -1,135 +1,169 @@
-# 마중길(majunggil) 뼈대 (개발 시작용)
+# 마중길 (majunggil)
 
-마중길 개발 뼈대다. 폴더 구조, 파일 이름, 함수 시그니처, API 경로, 화면을 정해 두고 구현은 `TODO` 로 비워 둔 코드다.
-설계 근거는 `../doc/아키텍처_스켈레톤_v1.1.md`, API는 `../doc/요구사항/API 명세서_v1.3.md`, 테이블은 `../doc/요구사항/테이블 정의서_v1.1.md` 를 본다.
+외곽 여행지에서 **주차장부터 목적 건물 입구까지** 3D 지도로 길을 안내하는 웹앱 MVP다. 시연 지역은 경상국립대학교 가좌캠퍼스다.
+
+여행객은 장소를 검색하고, 외부 내비 앱으로 주차장까지 간 뒤, 돌아와서 주차장에서 입구까지 단계별 3D 안내를 받는다. 관리자는 도보 경로의 단계 문장과 카메라 시점을 웹에서 고친다.
+
+| 기능 | 내용 |
+|---|---|
+| F-01 검색 | 홈 추천 장소, 캠퍼스 건물 검색 |
+| F-02, F-05 3D 안내 | 저장된 시점으로 이동, 단계 카드, 지나온 구간 표시, 도착 |
+| F-03 상세 | 장소 정보, 입구와 주차장(색과 모양으로 구분), 목적 건물 강조 |
+| F-04 내비 연결, 도착 판정 | 카카오맵, 네이버지도, 티맵 링크. 돌아오면 위치로 도착 판정, 위치 없이도 진행 가능 |
+| F-06 관리자 | 단계 문장과 카메라 편집, 전체 저장(PUT)과 한 단계 저장(PATCH), 동시 수정 409 |
+
+## 폴더
 
 ```
 majunggil/
 ├─ backend/            FastAPI (api → services → repositories, domain 은 순수 규칙)
-├─ frontend/           HTML + CSS + JavaScript (빌드 없음, MapLibre 는 vendor/ 에 포함). 백엔드가 같은 주소로 내보낸다
-│                      mock/ 가짜 응답으로 백엔드 없이 화면 개발 (?mock=1)
-├─ patches/            비워 둔 DDL, 시드, DTO 를 채우는 패치 (적용 전)
-├─ .github/workflows/  자동 검사 (ruff, pytest, node --test)
+│  ├─ migrations/      001~004 SQL (scripts/migrate.py 가 순서대로 적용)
+│  ├─ scripts/         마이그레이션, 시드 적재, 도보 경로와 단계 문장 생성, 시드 검사
+│  │  └─ seeds/gnu-gajwa/   가좌캠퍼스 시연 데이터 (README.md 에 출처와 검사 결과)
+│  └─ tests/           unit (DB 없음), integration (PostGIS 필요)
+├─ frontend/           HTML + CSS + JavaScript (빌드 없음, MapLibre 는 vendor/). 백엔드가 같은 주소로 내보낸다
+├─ .github/workflows/  CI: ruff, pytest, node --test, PostGIS 통합 테스트
 ├─ infra/db-init/      DB 첫 기동 SQL (앱 계정, UTC)
 ├─ docs/               구조도(diagrams), 화면 캡처(screens)
 └─ docker-compose.yml  majunggil-db (PostGIS), majunggil-api
 ```
 
-## 남긴 것과 비운 것
-
-| 구분 | 남김 | 비움 (TODO) |
-|---|---|---|
-| 설정 | pyproject, requirements, Dockerfile, docker-compose, .env.example, config.py | 없음 |
-| 백엔드 API | 엔드포인트 7개의 경로, 쿼리, 경로 변수 | 본문. 호출하면 501 `NOT_IMPLEMENTED` |
-| 백엔드 계층 | domain, schemas, services, repositories 의 공개 함수와 클래스 이름, 시그니처, 설명 첫 줄, 설계 상수 | 함수 본문(`NotImplementedError`), DTO 필드, 테이블 정의, 미들웨어, 오류 처리기 대부분 |
-| DB | 마이그레이션 파일 이름, 앱 계정 SQL | 테이블 DDL |
-| 스크립트 | migrate, load_seed, build_walk_routes 진입점 | 본문, 시드 데이터 |
-| 프론트 화면 | HTML 4개 + 404, 화면 틀(검색창, 지도 자리, 안내 카드, 키 입력 등), 색 토큰과 공용 버튼 스타일 | 화면 동작(할 일 목록과 TODO 주석으로 대체), 지도, 마커 스타일 |
-| 프론트 모듈 | js/ 공용 파일의 함수 이름과 설명 (api, map, geo, navi, admin-store, draft-checks, util) | 본문(`todo()` 호출), 저장해 둔 캠퍼스 지도 |
-| 테스트 | 테스트 폴더 구조, 통합 테스트 건너뛰기 규칙 | 기존 테스트. 뼈대 확인 테스트만 있음 |
-
-뼈대 전용 부분은 구현이 끝나면 지운다: `backend/tests/unit/test_skeleton.py` 의 501 검사, `app/core/errors.py` 의 `NOT_IMPLEMENTED`, 프론트 각 HTML 의 `skeleton` 블록과 `util.js` 의 `todo` (자세한 목록은 `frontend/README.md`).
-
 ## 실행
 
-Python 은 3.12 를 쓴다 (`backend/.python-version`, Dockerfile 과 같음). 3.14 에서는 pydantic-core 설치용 파일(휠)이 없어 설치가 실패할 수 있다. 3.13 까지는 동작한다.
+### Docker 로 한 번에
 
 ```bash
-cd backend
-# 방법 1: uv 가 있으면 (3.12 를 알아서 받아 준다)
-uv venv -p 3.12 .venv
-# 방법 2: Windows 에 Python 3.12 가 설치돼 있으면
-py -3.12 -m venv .venv
+docker compose up -d --build
+docker compose exec majunggil-api python -m scripts.migrate up
+docker compose exec majunggil-api python -m scripts.load_seed scripts/seeds/gnu-gajwa
+```
 
-.venv\Scripts\activate                               # macOS, Linux: source .venv/bin/activate
-python --version                                      # 3.12.x 인지 확인
+http://localhost:8000 을 연다. 관리자 키 기본값은 `docker-compose.yml` 의 `ADMIN_KEY` 다. 바꾸려면 맨 위 폴더 `.env` 에 `ADMIN_KEY=...` 를 넣는다.
+
+### 로컬 Python 으로 (개발할 때)
+
+DB 는 Docker 로 띄우고 API 만 로컬에서 돌린다. Python 은 3.12 를 쓴다 (`backend/.python-version`, Dockerfile 과 같음). 3.14 는 pydantic-core 설치 파일이 없어 설치가 실패할 수 있다.
+
+```bash
+docker compose up -d majunggil-db
+cd backend
+py -3.12 -m venv .venv          # uv 가 있으면: uv venv -p 3.12 .venv
+.venv\Scripts\activate           # macOS, Linux: source .venv/bin/activate
 pip install -r requirements-dev.txt
+copy .env.example .env           # 값 채우기 (아래 "환경 변수")
+python -m scripts.migrate up
+python -m scripts.load_seed scripts/seeds/gnu-gajwa
 uvicorn app.main:app --reload --port 8000
 ```
 
-이미 3.14 로 만든 `.venv` 가 있으면 폴더를 지우고 위 방법으로 다시 만든다.
-
 | 주소 | 내용 |
 |---|---|
-| http://localhost:8000 | 프론트 화면 (frontend/ 의 HTML). 고치면 새로고침만 |
-| http://localhost:8000/docs | API 문서 (Swagger) |
-| http://localhost:8000/health | 상태 (DB 없이 뜬다. db: unchecked) |
+| http://localhost:8000 | 화면 (홈 `/`, 상세 `/place?id=`, 3D 안내 `/guide?id=`, 관리자 `/admin`, 소개 `/about`) |
+| http://localhost:8000/docs | API 문서 (Swagger). 관리자 API 는 Authorize 에 키를 넣는다 |
+| http://localhost:8000/health | 상태. DB 가 꺼져 있으면 503 |
 
-프론트는 설치, 빌드가 없다. 같은 주소로 열리므로 API 호출에 CORS 설정이 필요 없다. 다른 폴더의 화면을 쓰려면 `.env` 에 `FRONTEND_DIR` 을 넣는다.
+화면 파일을 고치면 새로고침만 하면 된다. 옛 화면이 남아 보이면 `frontend/README.md` "앱으로 설치" 를 본다.
+
+### 환경 변수 (`backend/.env`)
+
+| 이름 | 내용 |
+|---|---|
+| `DATABASE_URL` | 앱 계정(`majunggil_app`, DDL 권한 없음) 접속 주소 |
+| `MIGRATION_DATABASE_URL` | 소유자 계정(`majunggil_owner`) 접속 주소. 마이그레이션, 시드 적재에만 쓴다 |
+| `ADMIN_KEY` | 관리자 키. 비어 있으면 관리자 API 가 항상 401. 운영(`ENV=prod`)에서는 32자 이상이어야 시작한다 |
+| `ENV` | `local` 또는 `prod`. CSP 기본 동작이 달라진다 |
+| `CSP_MODE` | 비우면 ENV 로 정함 (local → report-only, prod → enforce) |
+| `ALLOWED_ORIGINS` | 다른 도메인에서 API 를 부를 때만. 같은 주소로 배포하면 비운다 |
+
+`.env` 와 실제 키 값은 저장소에 올리지 않는다. `.env.example` 에는 이름만 둔다.
+
+## API
+
+| 메서드, 경로 | 내용 |
+|---|---|
+| `GET /api/v1/places` | 장소 목록, 검색 (`q`). 검색어가 없으면 홈 추천 장소 |
+| `GET /api/v1/places/{id}` | 장소 상세 (입구, 주차장, 랜드마크, 카메라) |
+| `GET /api/v1/places/{id}/buildings` | 주변 건물 (GeoJSON, 2.5D 높이) |
+| `GET /api/v1/places/{id}/walk-routes` | 주차장에서 입구까지 도보 경로와 단계 (ETag, 304) |
+| `GET /api/v1/admin/me` | 관리자 키 확인 |
+| `PUT /api/v1/admin/walk-routes/{id}/steps` | 단계 전체 저장 (`expected_updated_at` 이 다르면 409) |
+| `PATCH /api/v1/admin/walk-route-steps/{id}` | 한 단계 저장 |
+| `GET, HEAD /health` | 서버와 DB 상태 |
+
+모든 오류는 `{"error": {code, message, request_id, timestamp, details}}` 한 가지 모양이다. 자세한 형식은 API 명세서 v1.3 을 본다.
+
+## 테스트
 
 ```bash
-pytest   # 45개 통과, 25개 건너뜀 (건너뛴 것은 test_http_layer.py: 백엔드 단계 9 완료 기준)
+cd backend
+ruff check app scripts tests
+pytest                       # DB 없이: 147개 통과, 통합 테스트 113개는 건너뜀
+cd ../frontend
+node --test                  # 41개
 ```
 
-## 남은 일 찾기
+통합 테스트는 테스트 전용 DB 를 가리키는 두 환경 변수가 있을 때만 돈다. 테스트가 시작할 때 마이그레이션을 전부 되돌리고 다시 적용하므로 개발용 DB 를 넣지 않는다.
 
 ```bash
-grep -rn "TODO" backend/app backend/scripts frontend
+# PowerShell, 테스트 DB(majunggil_test) 를 만든 뒤
+$env:TEST_DATABASE_URL = "postgresql+psycopg://majunggil_app:app_local_only@localhost:5432/majunggil_test"
+$env:TEST_MIGRATION_DATABASE_URL = "postgresql+psycopg://majunggil_owner:owner_local_only@localhost:5432/majunggil_test"
+pytest                       # 260개 모두 통과해야 한다 (건너뜀 0)
 ```
 
-권장 순서 (프론트와 백엔드를 동시에):
+CI(`.github/workflows/ci.yml`)는 push, PR 마다 `check`(ruff, pytest, node --test)와 `integration`(PostGIS 서비스로 통합 테스트) 두 작업을 돌린다.
 
-1. 착수 전 (1~2일): `patches/` 의 두 패치 검토 후 적용 (DDL, 시드, DTO). `patches/README.md`
-2. 백엔드: migrate, load_seed → tables.py → repositories → domain(단위 테스트) → services → api
-   프론트: `?mock=1` 로 화면 4개 만들기 (`frontend/mock/README.md`). `js/api.js` 는 이미 동작한다
-3. 백엔드 API 가 실제 응답을 주면 `?mock=0` 으로 바꿔 확인 → `frontend/mock/`, `js/mock.js` 삭제
-4. 통합 테스트 (`TEST_DATABASE_URL`), CI integration 작업 켜기
+## 시연 데이터 바꾸기
 
-## 정해 둔 것 (검토 v1.0 반영)
+시드는 `backend/scripts/seeds/gnu-gajwa/` 의 JSON, GeoJSON 이다. 바꾼 뒤에는 검사하고 다시 적재한다. 각 스크립트 맨 위 설명에 옵션이 있다.
+
+```bash
+cd backend
+python -m scripts.build_walk_routes scripts/seeds/gnu-gajwa --check   # 도보 경로 검사 (건물 통과, 무단 횡단)
+python -m scripts.build_walk_steps scripts/seeds/gnu-gajwa --check    # 단계 문장 확인
+python -m scripts.verify_seed scripts/seeds/gnu-gajwa                 # 현장 조사 체크리스트 검사
+python -m scripts.load_seed scripts/seeds/gnu-gajwa                   # DB 에 다시 적재 (두 번 돌려도 중복 없음)
+```
+
+## 정해 둔 것
 
 | 항목 | 결정 |
 |---|---|
-| /api 아래 없는 경로 | JSON 404 `NOT_FOUND` (화면 404.html 이 아님). `app/frontend.py` |
-| 오류 형식 | 검증 오류 400 `INVALID_INPUT`, 404, 405 처리기를 미리 구현. DB 오류(503), 그 밖의 예외(500)는 TODO |
-| Python 버전 | 3.12 (`.python-version`, `pyproject.toml` 은 3.12 이상 3.14 미만) |
-| 프록시 IP | Dockerfile 에서 `--forwarded-allow-ips "*"` 를 뺐다. 기본 127.0.0.1, 운영에서만 `FORWARDED_ALLOW_IPS` 에 프록시 IP |
-| MapLibre | CDN 대신 `frontend/vendor/` 에 4.7.1 원본을 둔다 |
-| 보안 정책(CSP) | 개발(`ENV=local`)은 Report-Only로 위반만 기록(`POST /csp-report` → 서버 로그), 운영(`ENV=prod`)은 차단. `CSP_MODE` 로 바꿀 수 있다. 전환 기준은 `frontend/README.md` "CSP 운영" |
-| 화면 파일 캐시, 도보 경로 ETag | `frontend/README.md` "정해 둔 것" |
-
-## 정해 둔 것 (검토 v1.1 반영)
-
-| 항목 | 결정 |
-|---|---|
-| 배포 형태 | FastAPI 하나가 API 와 화면 파일을 모두 내보낸다. Docker 이미지에 `frontend/` 를 넣는다 (맨 위 폴더에서 빌드, `docker-compose.yml` 의 `context: .`). HTTPS 용 프록시를 두면 모든 경로를 그대로 넘기고 정적 파일을 직접 주지 않는다 (CSP, no-cache 헤더가 빠지므로). API 명세서 v1.3 1.10 |
-| DDL, 시드, DTO | 비워 둔 채로 두고, 테이블 정의서 v1.1, API 명세서 v1.3 로 확정된 내용을 `patches/` 로 준비했다. 검토 후 적용 |
-| 백엔드 없이 화면 개발 | `frontend/mock/` + `js/mock.js`. `?mock=1` 로 켬. 관리자 저장, 409, 401, 429 도 흉내 낸다 |
-| HTTP 오류 | 401, 413, 429 같은 HTTP 예외는 상태 코드를 그대로 두고 오류 형식만 맞춘다 (`CODE_BY_STATUS`) |
-| HEAD 요청 | `/health` 는 HEAD 도 받는다 (모니터링용). `/api` 는 GET 만, HEAD 는 405 |
-| CSP 위반 보고 | 8KB 넘으면 읽다가 멈춤, 로그 값의 제어 문자(줄바꿈)는 `?` 로 바꿈 (가짜 로그 줄 방지) |
-| 경로 버전(updated_at) | 마이크로초까지 있는 문자열. 프론트는 `Date` 로 바꾸지 않고 받은 그대로 보낸다 (바꾸면 항상 409). mock 도 같은 형식이라 실수가 mock 단계에서 드러난다 |
-| 도보 경로 ETag | 랜드마크를 바꾸면 그 장소 경로의 updated_at 도 올린다 (`scripts/load_seed.py` 규칙) |
+| 배포 형태 | FastAPI 하나가 API 와 화면 파일을 모두 내보낸다. Docker 이미지에 `frontend/` 를 넣는다 (맨 위 폴더에서 빌드). HTTPS 프록시를 두면 모든 경로를 그대로 넘기고 정적 파일을 직접 주지 않는다 (CSP, no-cache 헤더가 빠지므로) |
+| /api 아래 없는 경로 | JSON 404 `NOT_FOUND` (화면 404 가 아님). `app/frontend.py` |
+| 화면 주소 | 확장자 없는 주소(`/place`). 옛 `.html` 주소는 쿼리를 유지한 채 302 로 넘긴다. 주소 문자열은 `frontend/js/routes.js` 의 `PAGE` 만 쓴다 |
+| HTTP 오류 | 401, 413, 429 같은 HTTP 예외는 상태 코드를 그대로 두고 오류 형식만 맞춘다 (`CODE_BY_STATUS`). DB 연결 실패, 시간 초과는 503 + Retry-After, 그 밖의 예외는 500 |
+| 관리자 키 | 키 검사(`AdminRoute`)가 본문 해석보다 먼저 한 번만 돈다 (키 없이 깨진 JSON → 401). 같은 IP 연속 5회 실패 시 10분 동안 429 |
+| 요청 제한 | 조회 분당 300, 관리자 분당 60. `/csp-report` 도 조회와 같은 제한 |
+| Content-Length | 정수가 아니거나 음수면 400 `INVALID_INPUT`. 본문 64KB 초과는 413 |
+| 경로 버전(updated_at) | 마이크로초까지 있는 문자열. 화면은 `Date` 로 바꾸지 않고 받은 그대로 보낸다 (바꾸면 항상 409) |
+| 도보 경로 ETag | 랜드마크를 바꾸면 그 장소 경로의 updated_at 도 올린다 (`scripts/load_seed.py`) |
+| 보안 정책(CSP) | 개발은 Report-Only 로 위반만 기록(`POST /csp-report` → 서버 로그), 운영은 차단. 운영 절차는 `frontend/README.md` "CSP 운영" |
+| 프록시 IP | Dockerfile 기본 `FORWARDED_ALLOW_IPS=127.0.0.1`. 운영에서 프록시 뒤에 둘 때만 그 프록시 IP 를 넣는다 (`*` 는 IP 기준 제한을 우회당한다) |
 | 진행 중 여행 | localStorage + 6시간 만료 (`js/navi.js`). 위치는 저장하지 않는다 |
-| 휴대폰 실기 테스트 | 아래 "휴대폰에서 시험하기" (cloudflared 임시 HTTPS 주소) |
-| CI | `.github/workflows/ci.yml`: ruff, pytest, node --test. 통합 테스트 작업은 migrate, load_seed 구현 뒤 주석 해제 |
+| MapLibre | CDN 대신 `frontend/vendor/` 에 4.7.1 원본을 둔다. 배경 지도가 8초 안에 오지 않으면 저장해 둔 캠퍼스 지도로 바꾼다 |
+| Python 버전 | 3.12 (`pyproject.toml` 은 3.12 이상 3.14 미만) |
 
 ## 휴대폰에서 시험하기
 
-위치 확인(도착 판정, F-04)은 브라우저가 HTTPS 또는 localhost 에서만 허용한다. 같은 와이파이의 `http://192.168.x.x:8000` 으로 열면 위치 권한을 묻지도 않는다.
-팀 공용 방법은 **cloudflared 임시 터널**로 정한다. 휴대폰에 인증서를 설치할 필요가 없고, 가입 없이 HTTPS 주소가 바로 나온다.
+위치 확인(도착 판정)은 브라우저가 HTTPS 또는 localhost 에서만 허용한다. 같은 와이파이의 `http://192.168.x.x:8000` 으로 열면 위치 권한을 묻지도 않는다. 가장 간단한 방법은 cloudflared 임시 터널이다.
 
 ```bash
-# 1) 설치 (한 번): Windows  winget install --id Cloudflare.cloudflared
-#                  macOS    brew install cloudflared
-# 2) 백엔드를 켠 상태에서
+# 설치 (한 번): Windows  winget install --id Cloudflare.cloudflared
+#               macOS    brew install cloudflared
 cloudflared tunnel --url http://localhost:8000
-# 3) 출력되는 https://<임의 이름>.trycloudflare.com 주소를 휴대폰에서 연다 (?mock=1 도 된다)
+# 출력되는 https://<임의 이름>.trycloudflare.com 주소를 휴대폰에서 연다
 ```
 
-- 이 주소는 터널을 켜 둔 동안 **인터넷 누구나** 열 수 있다. 시험이 끝나면 Ctrl+C 로 끈다. 주소를 단톡방 등에 올리지 않는다.
-- 터널을 쓸 때는 `.env` 의 `ADMIN_KEY` 를 기본값이 아닌 긴 값으로 바꾼다.
-- cloudflared 는 내 PC(127.0.0.1)에서 접속하므로 `FORWARDED_ALLOW_IPS` 기본값(127.0.0.1)으로 실제 휴대폰 IP 가 기록된다.
-- 이용 조건(무료 임시 터널의 제한)은 바뀔 수 있다 [검증 필요: 시험 전 Cloudflare 문서 확인].
+- 이 주소는 터널을 켜 둔 동안 인터넷 누구나 열 수 있다. 시험이 끝나면 Ctrl+C 로 끄고, 주소를 공개된 곳에 올리지 않는다.
+- 터널을 쓸 때는 `ADMIN_KEY` 를 기본값이 아닌 긴 값으로 바꾼다.
+- 무료 임시 터널의 이용 조건은 바뀔 수 있다 [검증 필요: 쓰기 전 Cloudflare 문서 확인].
 
-## 정해 둔 것 (팀원 백엔드 보완 반영, 2026-11-14)
+## 개발 기록
 
-출처: 팀원 보완 `../backend_supplement.patch`. 뼈대에 맞는 것만 옮겼다.
+개발 중에 쓴 작성 가이드는 그대로 남겨 두었다. 뼈대(빈 함수와 `TODO`)에서 출발할 때 기준이라, 지금 코드와 다른 설명(패치 적용, mock 화면 개발 등)이 있다.
 
-| 항목 | 결정 |
-|---|---|
-| 관리자 키 검사 순서 | `app/api/admin_route.py` 의 `AdminRoute` 가 본문 해석 전에 `require_admin` 을 부른다. 키 없이 깨진 JSON → 401 (400 아님). 라우터 `dependencies` 에 `require_admin` 을 넣지 않는다 (실패 횟수 두 번) |
-| Swagger 관리자 키 칸 | 관리자 라우터에 `Security(APIKeyHeader("X-Admin-Key", auto_error=False))` 를 표시용으로 둔다. `/docs` 의 Authorize 에 키 칸이 보이고, 실패 횟수는 세지 않는다 |
-| Content-Length | `app/core/http.py` `declared_length()`. 정수가 아니거나 음수면 400 `INVALID_INPUT` (500 이 나가지 않게). `/csp-report` 도 같은 함수를 쓴다 |
-| 운영 관리자 키 | `ENV=prod` 에서 `ADMIN_KEY` 가 1~31자면 시작하지 않는다. 비어 있으면 관리자 API 가 꺼진 채로 뜬다 (항상 401) |
-| HTTP 계층 테스트 | `tests/unit/test_http_layer.py` (25개) 는 단계 9 전까지 건너뛴다. 지금 확인 가능한 것은 `tests/unit/test_http_now.py` (17개) |
-| 프록시 신뢰 | 이미 반영돼 있음 (위 "프록시 IP") |
+- `backend/백엔드_작성_가이드.md`
+- `frontend/프론트_작성_가이드.md`, `frontend/프로토타입_해설_가이드.md`, `frontend/프로토타입_따라하기_가이드.md`
+
+개발 중에 쓰던 패치 파일(`patches/`)과 가짜 응답(`frontend/mock/`, `js/mock.js`)은 2026-12-04 코드 프리즈 때 지웠다. 필요하면 git 기록에서 찾는다.
