@@ -1,43 +1,38 @@
 flowchart TB
-  subgraph PG["화면: HTML 1개 + 화면 JS 1개 (FastAPI 가 같은 주소로 내보냄)"]
-    direction LR
-    h["/ (index.html)<br/>pages/home.js<br/>F-01 검색, 추천 장소"]
-    p["/place?id= (place.html)<br/>pages/place.js<br/>F-01, F-03, F-04"]
-    g["/guide?id= (guide.html)<br/>pages/guide.js<br/>F-02~F-05"]
-    a["/admin (admin.html)<br/>pages/admin.js<br/>F-06, N-04"]
-  end
-  subgraph JS["공용 모듈 js/"]
-    direction LR
-    api["api.js<br/>fetch, ApiError,<br/>X-Request-ID, Retry-After"]
-    rt["routes.js<br/>화면 주소 PAGE"]
-    mp["map.js<br/>MapLibre 3D 지도, 건물 2.5D,<br/>경로 선, 마커, 대체 캠퍼스 지도"]
-    gm["geo.js<br/>거리, 경로 위 위치"]
-    nv["navi.js<br/>내비 앱 링크, 도착 판정,<br/>localStorage 여행 6시간"]
-    as["admin-store.js<br/>관리자 키, 초안<br/>sessionStorage"]
-    dc["draft-checks.js<br/>저장 전 초안 검사"]
-    ut["util.js<br/>$, toast, escapeHtml,<br/>화면 오류 알림"]
-  end
-  subgraph ETC["홈 화면 앱 설치"]
-    direction LR
-    pw["pwa.js + sw.js<br/>설치, 오프라인 홈"]
-  end
-  BE[("FastAPI /api/v1")]
-  TILE[("OpenFreeMap 타일<br/>vendor/ MapLibre 4.7.1")]
-  h --> api
+  %% 위: 화면(HTML 1개 + 화면 JS 1개), 가운데: 공용 모듈 js/, 아래: 바깥
+  h["/ (index.html)<br/>pages/home.js<br/>F-01 검색, 추천 장소"]
+  p["/place?id= (place.html)<br/>pages/place.js<br/>F-01, F-03, F-04"]
+  g["/guide?id= (guide.html)<br/>pages/guide.js<br/>F-02~F-05"]
+  a["/admin (admin.html)<br/>pages/admin.js<br/>F-06, N-04"]
+  pw["pwa.js + sw.js<br/>홈 화면 설치, 오프라인 홈"]
+  api["api.js<br/>fetch, ApiError,<br/>X-Request-ID, Retry-After"]
+  nv["navi.js<br/>내비 앱 링크, 도착 판정,<br/>localStorage 여행 6시간"]
+  mp["map.js<br/>MapLibre 3D 지도<br/>건물 2.5D, 경로 선, 마커<br/>대체 캠퍼스 지도"]
+  dc["draft-checks.js<br/>저장 전 초안 검사"]
+  as["admin-store.js<br/>관리자 키, 초안<br/>sessionStorage"]
+  gm["geo.js<br/>거리, 경로 위 위치"]
+  BE[("FastAPI /api/v1<br/>같은 주소로 화면도 제공")]
+  TILE[("OpenFreeMap 타일<br/>MapLibre 4.7.1 (vendor/)")]
+  CM["routes.js, util.js<br/>화면 주소 PAGE, 공용 도우미<br/>모든 화면 JS 가 쓴다"]
   h --> pw
+  h --> api
   p --> api
-  p --> mp
   p --> nv
+  p --> mp
   g --> api
   g --> mp
   a --> api
   a --> mp
-  a --> as
   a --> dc
-  mp --> gm
+  a --> as
+  api --> BE
   nv --> gm
+  mp --> gm
   dc --> gm
   mp --> TILE
-  api --> BE
-  PG -.-> rt
-  PG -.-> ut
+  classDef page fill:#fffde7,stroke:#b5b33a
+  classDef ext fill:#f3f3f3,stroke:#999
+  classDef note fill:#fff,stroke:#999,stroke-dasharray:4 3
+  class h,p,g,a page
+  class BE,TILE ext
+  class CM note
