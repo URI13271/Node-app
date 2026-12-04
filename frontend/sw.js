@@ -3,7 +3,7 @@
 // 이 원칙을 지키려고 항상 네트워크를 먼저 쓰고, 캐시는 네트워크가 실패했을 때만 쓴다.
 // 캐시에 넣는 것: 아래 SHELL 목록과 홈 주소(/) 뿐. 장소 상세, 3D 안내, 관리자 화면과 /api 는 넣지 않는다.
 // SHELL 목록을 바꾸면 CACHE 이름의 숫자를 올린다 (옛 캐시는 activate 에서 지운다).
-const CACHE = 'majunggil-shell-v3'
+const CACHE = 'majunggil-shell-v4'
 const SHELL = [
   // 화면 주소는 js/routes.js 의 PAGE 와 같은 값이다. 서비스 워커는 일반 스크립트라 ES 모듈인 routes.js 를 불러오지 못해 직접 적는다
   '/', // 홈 (PAGE.HOME). /index.html 은 서버가 / 로 302 를 보내므로 넣지 않는다
@@ -11,7 +11,6 @@ const SHELL = [
   '/js/pages/home.js',
   '/js/routes.js', // home.js 가 불러온다. 빠지면 오프라인에서 홈 JS 가 멈춘다
   '/js/api.js',
-  '/js/mock.js',
   '/js/util.js',
   '/js/pwa.js',
   '/manifest.webmanifest',
@@ -41,7 +40,7 @@ self.addEventListener('fetch', (event) => {
     return
   }
   if (SHELL_PATHS.has(url.pathname)) event.respondWith(networkFirst(request, url.pathname, true))
-  // 나머지(지도, 다른 화면 JS, mock 응답 등)는 서비스 워커가 손대지 않는다 → 브라우저 기본 동작(no-cache 재검증)
+  // 나머지(지도, 다른 화면 JS 등)는 서비스 워커가 손대지 않는다 → 브라우저 기본 동작(no-cache 재검증)
 })
 
 /**

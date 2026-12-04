@@ -3,7 +3,6 @@
 모든 오류 응답은 {"error": {code, message, request_id, timestamp, details}} 한 가지 모양이다.
 
 DB 연결 실패, 시간 초과는 503 + Retry-After, 그 밖의 예외는 500 (BE-18). 로그에는 DB 접속 문자열을 가린다.
-501(NOT_IMPLEMENTED)은 뼈대 전용이라 QA-03 에서 지운다.
 검증 오류를 처음부터 명세 형식(400 INVALID_INPUT)으로 내보내서, 프론트 api.js 는 오류 형식 한 가지만 다루면 된다.
 """
 
@@ -35,7 +34,6 @@ STATUS_BY_CODE = {
     "UNSUPPORTED_MEDIA": 415,
     "RATE_LIMITED": 429,
     "INTERNAL": 500,
-    "NOT_IMPLEMENTED": 501,  # 뼈대 전용. 구현이 끝나면 지운다
     "SERVICE_UNAVAILABLE": 503,
 }
 
@@ -51,7 +49,6 @@ MESSAGE_BY_CODE = {
     "UNSUPPORTED_MEDIA": "본문은 application/json 이어야 합니다.",
     "RATE_LIMITED": "요청이 너무 많습니다. 잠시 후 다시 시도하세요.",
     "INTERNAL": "서버 오류가 발생했습니다.",
-    "NOT_IMPLEMENTED": "아직 구현하지 않았습니다.",
     "SERVICE_UNAVAILABLE": "잠시 후 다시 시도하세요.",
 }
 
@@ -151,10 +148,6 @@ def install_handlers(app: FastAPI) -> None:
     @app.exception_handler(AppError)
     async def _app_error(request: Request, exc: AppError):
         return error_response(request, exc.code, exc.message, exc.details, exc.headers)
-
-    @app.exception_handler(NotImplementedError)
-    async def _todo(request: Request, exc: NotImplementedError):
-        return error_response(request, "NOT_IMPLEMENTED", str(exc) or "아직 구현하지 않았습니다.")
 
     @app.exception_handler(RequestValidationError)
     async def _validation(request: Request, exc: RequestValidationError):

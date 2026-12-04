@@ -1,11 +1,11 @@
-"""HTTP 계층 중 뼈대 상태에서도 확인할 수 있는 것 (DB, deps 구현 없이).
+"""HTTP 계층 중 앱 설정만으로 확인하는 것 (DB 없이).
 
 - Dockerfile 이 모든 프록시를 믿지 않는다
 - 운영(ENV=prod)에서 짧은 관리자 키로는 시작하지 않는다
 - 관리자 키 검사(AdminRoute)가 본문 해석보다 먼저, 한 번만 돈다
 - Swagger 에 X-Admin-Key 입력칸이 보인다
 - Content-Length 를 안전하게 읽는다
-나머지 HTTP 계층 테스트는 test_http_layer.py (단계 9 뒤에 켠다).
+나머지 HTTP 계층 테스트(인증 순서, 401/429 잠금, 413/415, 요청 ID, 보안 헤더)는 test_http_layer.py.
 """
 
 from pathlib import Path

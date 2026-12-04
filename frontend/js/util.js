@@ -41,7 +41,7 @@ export function loadErrorMessage(e) {
   if (status === 404) return '찾을 수 없는 장소입니다.'
   if (status === 400) return e.message || '입력값을 확인하세요.'
   if (status === 429) return `요청이 너무 많습니다. ${e.retryAfter ? `${e.retryAfter}초 뒤 ` : ''}다시 시도하세요.`
-  const id = e?.requestId && e.requestId !== 'mock' ? ` (요청 ID ${e.requestId})` : ''
+  const id = e?.requestId ? ` (요청 ID ${e.requestId})` : ''
   return `정보를 불러오지 못했습니다. 잠시 후 다시 시도하세요.${id}`
 }
 

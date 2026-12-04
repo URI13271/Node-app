@@ -1,9 +1,5 @@
 // 서버 API 호출 (API 명세서 v1.3). 화면 파일은 fetch 를 직접 쓰지 않고 이 파일의 함수만 부른다.
 // 응답 필드 이름은 서버와 같은 snake_case 를 그대로 쓴다.
-//
-// 가짜 응답(mock): 주소에 ?mock=1 을 붙여 한 번 열면 그 탭에서는 서버 대신 frontend/mock/ 의 JSON 을 쓴다 (?mock=0 으로 끔).
-// 백엔드가 아직 501 을 주는 동안에도 화면을 만들 수 있다. 자세한 것은 mock/README.md.
-import { isMockMode, mockRequest } from './mock.js'
 
 const BASE = '/api/v1'
 
@@ -29,8 +25,6 @@ export class ApiError extends Error {
  *   cache 는 fetch 의 cache 옵션 그대로 넘긴다. 관리자 편집 화면은 'no-store'
  */
 export async function request(path, opt = {}) {
-  if (isMockMode()) return mockRequest(path, opt)
-
   const headers = { 'X-Request-ID': crypto.randomUUID() }
   if (opt.body !== undefined) headers['Content-Type'] = 'application/json'
   if (opt.adminKey) headers['X-Admin-Key'] = opt.adminKey
