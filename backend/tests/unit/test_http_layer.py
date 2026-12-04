@@ -4,8 +4,7 @@
 한계 계수기 클래스 자체는 test_domain.py 가 보고, DB 에 닿는 요청(조회, 저장 성공 경로)은 tests/integration 이 맡는다.
 
 출처: 팀원 보완 backend_supplement.patch (27개).
-백엔드 작성 가이드 단계 9 완료 기준. deps.py(BE-10), core/security.py(BE-13, BE-17), main.py 미들웨어(BE-17)가 들어오면서 건너뛰기를 풀었다.
-지금도 통과하는 2개(Dockerfile, 운영 키 길이)는 test_http_now.py 로 옮겼다.
+Dockerfile, 운영 키 길이 검사 2개는 test_http_now.py 에 있다.
 """
 
 import re

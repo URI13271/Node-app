@@ -20,7 +20,7 @@ installButton?.addEventListener('click', async () => {
     installPrompt = null // 설치 창은 한 번만 띄울 수 있다
     await prompt.prompt()
     const result = await prompt.userChoice
-    if (result.outcome === 'accepted') toast('마중길을 홈 화면에 추가했어요.')
+    if (result.outcome === 'accepted') toast('마중길을 홈 화면에 추가했습니다.')
     return
   }
   // 설치 창이 없는 브라우저는 메뉴에서 직접 추가하도록 안내한다

@@ -15,16 +15,7 @@ uvicorn app.main:app --reload --port 8000
 
 HTML 파일을 더블클릭해서(`file://`) 열면 안 된다. `<script type="module">` 과 API 호출이 막힌다.
 
-## 백엔드 없이 실행하기
-
-백엔드 대신 프론트엔드 폴더를 정적 서버로 제공하고 `?mock=1`로 연다.
-
-```bash
-cd frontend
-python -m http.server 8000
-```
-
-`http://localhost:8000/?mock=1`에서 전체 화면을 확인할 수 있다. 관리자 키는 임의 값으로 통과하며 `wrong`, `locked`로 각각 401, 429 응답을 확인한다. 관리자 저장과 충돌 재현 방법은 [`mock/README.md`](mock/README.md)에 있다. mock 사용 상태는 현재 탭에 유지되고, `?mock=0`으로 끈다.
+화면은 백엔드 API 를 그대로 쓰므로 DB 와 시드가 준비돼 있어야 내용이 보인다. 준비 순서는 `../README.md` "실행" 을 본다.
 
 ## 앱으로 설치
 
@@ -36,17 +27,17 @@ HTTPS 또는 localhost에서 홈 화면의 “앱으로 설치”를 누르거�
 
 | 파일 | 화면, 역할 |
 |---|---|
-| `index.html` + `js/pages/home.js` | 검색/홈 (F-01) |
-| `place.html` + `js/pages/place.js` | 장소 상세, 내비 연결 (F-01, F-03, F-04). 주소 `place.html?id=1` |
-| `guide.html` + `js/pages/guide.js` | 3D 안내 (F-02~F-05). 주소 `guide.html?id=1` |
-| `admin.html` + `js/pages/admin.js` | 관리자 문장 작성 (F-06, N-04) |
+| `index.html` + `js/pages/home.js` | 홈, 검색 (F-01). 주소 `/` |
+| `place.html` + `js/pages/place.js` | 장소 상세, 내비 연결 (F-01, F-03, F-04). 주소 `/place?id=1` |
+| `guide.html` + `js/pages/guide.js` | 3D 안내 (F-02~F-05). 주소 `/guide?id=1` |
+| `admin.html` + `js/pages/admin.js` | 관리자 문장 작성 (F-06, N-04). 주소 `/admin` |
 | `404.html` | 없는 주소 |
-| `about.html` | 서비스 정보, 출처 전체 목록 (정적, 스크립트 없음). 홈과 장소 상세 아래 링크, 지도 출처의 "출처 전체" 링크로 들어온다 |
+| `about.html` | 서비스 정보, 출처 전체 목록 (정적, 스크립트 없음). 주소 `/about`. 홈과 장소 상세 아래 링크, 지도 출처의 "출처 전체" 링크로 들어온다 |
 | `js/pwa.js`, `sw.js`, `manifest.webmanifest` | 앱으로 설치 (홈 화면). 서비스 워커 등록, 설치 버튼, 오프라인 홈 화면 |
 | `majunggil.svg`, `icons/` | 앱 아이콘. `icons/icon-maskable.svg`는 마스크용 PNG의 원본 |
 | `css/style.css` | 공용 스타일. 색은 맨 위 변수(`--accent` 등)만 쓴다 |
-| `js/api.js` | 서버 API 호출 (구현됨). 화면 파일은 fetch 를 직접 쓰지 않고 여기 함수만 부른다 |
-| `js/mock.js`, `mock/` | 가짜 응답. 백엔드가 완성되면 지운다 |
+| `js/api.js` | 서버 API 호출. 화면 파일은 fetch 를 직접 쓰지 않고 여기 함수만 부른다 |
+| `js/routes.js` | 화면 주소(`PAGE`)와 주소 만드는 함수. 화면 JS 는 주소 문자열을 직접 쓰지 않는다 |
 | `js/map.js` | MapLibre 3D 지도 |
 | `js/geo.js` | 거리, 경로 계산 |
 | `js/navi.js` | 내비 앱 링크, 도착 판정 |
@@ -59,7 +50,7 @@ HTTPS 또는 localhost에서 홈 화면의 “앱으로 설치”를 누르거�
 
 ## 테스트
 
-Node.js 20 이상이 있으면 `frontend` 폴더에서 `npm test`를 실행한다. 설치 없이 `node --test`로 지오메트리, 지도 데이터 처리, 관리자 초안 검사·저장, 내비게이션 함수를 검증한다.
+Node.js 20 이상이 있으면 `frontend` 폴더에서 `npm test`를 실행한다. 설치 없이 `node --test`로 지오메트리, 지도 데이터 처리, 관리자 초안 검사와 저장, 내비게이션 함수를 검증한다.
 
 ## 정해 둔 것
 
@@ -71,12 +62,12 @@ Node.js 20 이상이 있으면 `frontend` 폴더에서 `npm test`를 실행한�
 | 보안 정책(CSP) | 서버가 HTML 에 붙인다 (`backend/app/frontend.py`). 허용: 자기 주소, Google Fonts, tiles.openfreemap.org, worker 는 blob:. 개발 중에는 Report-Only (막지 않고 기록만) | 아래 "CSP 운영" |
 | 화면 오류 | 잡지 못한 오류는 `util.js` 가 알림으로 띄운다 | 흰 화면 대신 안내 |
 | 경로 버전 `updated_at` | 받은 문자열 그대로 `expected_updated_at` 에 넣는다. `new Date()` 금지 | 마이크로초가 잘려 항상 409 |
-| 진행 중 여행 | localStorage + 6시간 만료 (`js/navi.js` 구현됨) | 내비 앱을 다녀오는 사이 탭이 정리돼도 남게. 위치는 저장 안 함 |
+| 진행 중 여행 | localStorage + 6시간 만료 (`js/navi.js`) | 내비 앱을 다녀오는 사이 탭이 정리돼도 남게. 위치는 저장 안 함 |
 | 휴대폰 시험 | HTTPS 필요. `../README.md` "휴대폰에서 시험하기" | 위치 API 는 HTTPS 에서만 동작 |
 | 접근성 | `:focus-visible` 외곽선, `.btn` 높이 44px 이상(뒤로 등 아이콘 버튼은 `.btn-icon` 44x44), "동작 줄이기" 존중, 노치 여백(safe-area), 마커와 범례는 색 + 모양 | 휴대폰 한 손 조작, 키보드, 색 구분이 어려운 사용자. `.btn-sm` 은 보조 버튼에만 |
 | 지도 출처 표기 | 지도 모서리에 항상 표시 (`ATTRIBUTION_OPTIONS`, compact). 처음엔 펼쳐 보이고 지도를 끌면 (i) 로 접힌다. 3D 안내 화면만 오른쪽 위, 나머지는 오른쪽 아래. 전체 목록은 `about.html` | OSM(ODbL), OpenFreeMap 출처 표기 조건. 별도 페이지만으로는 부족 |
 | 3D 안내 카드 | 진행 막대 + 큰 번호(`2 / 4`), 마지막 단계에서 "도착", 개요에서 이전 비활성 | 지금 몇 단계인지 한눈에 |
-| 경로 없는 장소 | 버튼 비활성 + "아직 도보 경로 안내가 준비되지 않았어요" 안내 | 왜 못 누르는지 알려 준다 |
+| 경로 없는 장소 | 버튼 비활성 + "아직 도보 경로 안내가 준비되지 않았습니다" 안내 | 왜 못 누르는지 알려 준다 |
 | 도착 판정 실패 | `far`, `unavailable` 이면 "주차장에 도착했어요" 버튼으로 직접 진행 | 실내, GPS 불안정에서도 시연이 막히지 않게 |
 
 ## CSP 운영
@@ -112,5 +103,4 @@ Node.js 20 이상이 있으면 `frontend` 폴더에서 `npm test`를 실행한�
 - 화면마다 HTML 1개 + JS 1개. 공용 기능은 `js/` 바로 아래 파일에 만들고 `import` 해서 쓴다.
 - 서버에서 받은 글자를 `innerHTML` 에 넣을 때는 `escapeHtml()` 을 거친다. 글자만 넣을 때는 `textContent` 를 쓴다.
 - 숨기고 보이기는 `hidden` 속성으로 한다 (`el.hidden = true`).
-- 서버가 보낸 값을 HTML 문자열에 넣을 때는 `escapeHtml()`을 적용한다. 텍스트만 넣을 때는 `textContent`를 쓴다.
 - 관리자 키와 저장하지 않은 수정 내용은 `sessionStorage`에만 둔다. 경로 버전 값은 서버 문자열을 그대로 사용해 충돌을 검사한다.

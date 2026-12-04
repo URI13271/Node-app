@@ -41,7 +41,7 @@ def rebuilt(tmp_path_factory) -> Path:
 
 
 def test_routes_do_not_pass_through_buildings(rebuilt):
-    """TODO 1: 보행망 위 최단 경로가 건물을 통과하지 않음 (건물 통과 0m). 저장된 경로와 새로 만든 경로 모두."""
+    """보행망 위 최단 경로가 건물을 통과하지 않음 (건물 통과 0m). 저장된 경로와 새로 만든 경로 모두."""
     loc, g, shrunk, _ = _world()
     for seed in (DEMO_SEED_DIR, rebuilt):
         features = _routes(seed)
@@ -52,7 +52,7 @@ def test_routes_do_not_pass_through_buildings(rebuilt):
 
 
 def test_roads_are_crossed_only_at_crosswalks(rebuilt):
-    """TODO 2: 차도는 횡단보도에서만 건넘 (횡단보도 밖 횡단 0곳). 표시 없는 횡단 지점은 bad 가 아니라 확인 필요로 따로 센다."""
+    """차도는 횡단보도에서만 건넘 (횡단보도 밖 횡단 0곳). 표시 없는 횡단 지점은 bad 가 아니라 확인 필요로 따로 센다."""
     loc, g, shrunk, _ = _world()
     for seed in (DEMO_SEED_DIR, rebuilt):
         for f in _routes(seed):
@@ -61,7 +61,7 @@ def test_roads_are_crossed_only_at_crosswalks(rebuilt):
 
 
 def test_manual_crossing_is_used(tmp_path):
-    """TODO 3: manual_crossings.json 의 횡단보도를 경로에 포함. 표시 없는 횡단이 사라지고 경로가 그 횡단보도를 지난다."""
+    """manual_crossings.json 의 횡단보도를 경로에 포함. 표시 없는 횡단이 사라지고 경로가 그 횡단보도를 지난다."""
     seed = _copy_seed(tmp_path)
     (seed / "osm" / "manual_crossings.json").write_text(json.dumps({"crossings": [{"line": MANUAL_LINE}]}), encoding="utf-8")
     assert build(seed, write=True) == 0
@@ -78,7 +78,7 @@ def test_manual_crossing_is_used(tmp_path):
 
 
 def test_check_mode_does_not_write(tmp_path):
-    """TODO 4: --check 는 파일을 바꾸지 않음."""
+    """--check 는 파일을 바꾸지 않음."""
     seed = _copy_seed(tmp_path)
     path = seed / "walk_routes.geojson"
     path.write_text(path.read_text(encoding="utf-8").replace("\n", "\n\n"), encoding="utf-8")  # 다시 쓰면 반드시 달라지는 모양

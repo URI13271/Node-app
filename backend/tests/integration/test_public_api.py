@@ -1,10 +1,10 @@
 """여행객 조회 API 4개 (API 명세서 3.2~3.5, F-01~F-05, BE-11). 테스트 고정 데이터(seed_campus)로 확인한다.
 
-- 응답 필드 이름이 frontend/mock/ 의 예시 응답과 같은지 (프론트가 ?mock=0 으로 바꿔도 그대로 동작해야 한다)
+- 화면(frontend/js)이 읽는 응답 필드가 실제 응답에 모두 있는지 (tests/fixtures/frontend_response_shape.json)
 - 시연 시드(gnu-gajwa) 건물 응답이 gzip 후 200KB 이하인지
-- load_seed 적재 검사(crosses_building, inside_building)가 실제로 막는지 (BE-04 에서 미뤄 둔 테스트)
+- load_seed 적재 검사(crosses_building, inside_building)가 실제로 막는지
 
-요청 제한과 공통 헤더(BE-17)는 그 작업에서 테스트를 추가한다.
+요청 제한과 공통 헤더(BE-17)는 tests/unit/test_http_layer.py 에서 본다.
 conftest 의 client 픽스처는 요청 제한기(BE-17)를 초기화하므로, 여기서는 제한기 없이 쓰는 api 픽스처를 쓴다.
 """
 
@@ -18,7 +18,7 @@ from fastapi.testclient import TestClient
 from tests.conftest import DEMO_SEED_DIR, SEED_DIR
 from tests.integration.conftest import place_id
 
-MOCK_DIR = Path(__file__).resolve().parents[3] / "frontend" / "mock"
+SHAPE_FILE = Path(__file__).resolve().parents[1] / "fixtures" / "frontend_response_shape.json"
 
 
 @pytest.fixture()
@@ -26,22 +26,22 @@ def api(app) -> TestClient:
     return TestClient(app)
 
 
-def _same_keys(real, mock, path="") -> list[str]:
-    """mock 에 있는 키가 실제 응답에 모두 있는지 (null 이라 빠진 키는 제외)."""
+def _same_keys(real, expected, path="") -> list[str]:
+    """기대 모양(expected)에 있는 키가 실제 응답에 모두 있는지. 목록은 첫 항목끼리 비교한다."""
     out = []
-    if isinstance(mock, dict) and isinstance(real, dict):
-        for k, v in mock.items():
+    if isinstance(expected, dict) and isinstance(real, dict):
+        for k, v in expected.items():
             if k not in real:
                 out.append(f"{path}.{k} 없음")
             else:
                 out += _same_keys(real[k], v, f"{path}.{k}")
-    elif isinstance(mock, list) and isinstance(real, list) and mock and real:
-        out += _same_keys(real[0], mock[0], f"{path}[0]")
+    elif isinstance(expected, list) and isinstance(real, list) and expected and real:
+        out += _same_keys(real[0], expected[0], f"{path}[0]")
     return out
 
 
-def _mock(name: str):
-    return json.loads((MOCK_DIR / name).read_text(encoding="utf-8"))
+def _shape(name: str):
+    return json.loads(SHAPE_FILE.read_text(encoding="utf-8"))[name]
 
 
 # ---------- GET /health (BE-12) ----------
@@ -149,20 +149,20 @@ def test_walk_routes_parking_lot_of_other_place(api):
     assert api.get("/api/v1/places/99999/walk-routes").status_code == 404
 
 
-# ---------- frontend/mock 과 필드 이름 비교 ----------
+# ---------- 화면이 읽는 필드와 비교 ----------
 
 
-def test_response_fields_match_frontend_mock(api):
+def test_response_fields_match_frontend_shape(api):
     pid = place_id(api, "공학관")
     pairs = [
-        ("/api/v1/places", "places.json"),
-        (f"/api/v1/places/{pid}", "places/1.json"),
-        (f"/api/v1/places/{pid}/buildings", "places/1/buildings.json"),
-        (f"/api/v1/places/{pid}/walk-routes", "places/1/walk-routes.json"),
+        ("/api/v1/places", "places"),
+        (f"/api/v1/places/{pid}", "place"),
+        (f"/api/v1/places/{pid}/buildings", "buildings"),
+        (f"/api/v1/places/{pid}/walk-routes", "walk_routes"),
     ]
     problems = []
-    for url, mock_file in pairs:
-        problems += [f"{url}: {p}" for p in _same_keys(api.get(url).json(), _mock(mock_file))]
+    for url, name in pairs:
+        problems += [f"{url}: {p}" for p in _same_keys(api.get(url).json(), _shape(name))]
     assert problems == []
 
 

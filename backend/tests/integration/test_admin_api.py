@@ -1,7 +1,7 @@
 """관리자 API 3개 (API 명세서 3.6~3.8, F-06, N-04, BE-16). 테스트 고정 데이터(seed_campus)로 확인한다.
 
 완료 기준: 키 검사, 잠금 429, PUT, PATCH, 409.
-분당 요청 수 제한(429 too_many_requests), 413, 415 는 미들웨어(BE-17) 테스트에서 본다.
+분당 요청 수 제한(429 too_many_requests), 413, 415 는 tests/unit/test_http_layer.py 에서 본다.
 conftest 의 client 픽스처는 분당 제한기(BE-17)도 초기화하므로, 여기서는 관리자 키 잠금만 초기화하는 api 픽스처를 쓴다.
 """
 
@@ -88,7 +88,7 @@ def test_put_replaces_steps_and_changes_version(api, fresh_db):
 
 
 def test_put_version_string_round_trips_without_parsing(api, fresh_db):
-    """화면은 받은 updated_at 문자열을 해석하지 않고 그대로 돌려보낸다 (개발뼈대 검토 v1.1 8번). 마이크로초가 살아 있어야 409 가 안 난다."""
+    """화면은 받은 updated_at 문자열을 해석하지 않고 그대로 돌려보낸다 (README 정해 둔 것). 마이크로초가 살아 있어야 409 가 안 난다."""
     _, route = _route(api)
     assert len(route["updated_at"].split(".")[1]) == 7  # 마이크로초 6자리 + Z
     first = api.put(f"/api/v1/admin/walk-routes/{route['id']}/steps", json=_body(route), headers=ADMIN)

@@ -1,6 +1,6 @@
-"""뼈대 확인: 앱이 뜨고, 라우터가 등록되어 있고, 화면 파일과 오류 형식이 맞는지 (DB 없이).
+"""앱 기본 확인 (DB 없이): 앱이 뜨고, 관리자 라우터가 등록되어 있고, 화면 파일 주소와 오류 형식이 맞는지.
 
-API 7개는 모두 구현됐다 (BE-11, BE-16). 501 검사는 없앴고, 기능 테스트는 tests/integration 에 있다.
+API 기능 테스트는 tests/integration 에 있다.
 """
 
 import pytest
@@ -61,7 +61,7 @@ def test_frontend_old_html_url_redirects(page):
 @pytest.mark.parametrize(("page", "query"), [
     (Page.PLACE, "id=66"),
     (Page.GUIDE, "id=1&parking_lot_id=2&route=3&start=1"),
-    (Page.HOME, "mock=1"),
+    (Page.HOME, "q=library"),
 ])
 def test_frontend_old_html_url_keeps_query(page, query):
     r = client.get(f"{old_html_url(page)}?{query}", follow_redirects=False)

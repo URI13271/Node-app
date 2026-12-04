@@ -1,0 +1,180 @@
+{
+  "_설명": "화면(frontend/js)이 읽는 응답 필드 모양. 값은 비우고 키만 남겼다. 목록은 첫 항목만. 원본은 개발 중 쓰던 frontend/mock/ 예시 응답 (2026-12-04 삭제).",
+  "places": {
+    "total": null,
+    "limit": null,
+    "offset": null,
+    "items": [
+      {
+        "id": null,
+        "name": null,
+        "category": null,
+        "location": {
+          "type": null,
+          "coordinates": [
+            null
+          ]
+        },
+        "cover_image_url": null
+      }
+    ]
+  },
+  "place": {
+    "id": null,
+    "name": null,
+    "category": null,
+    "address": null,
+    "location": {
+      "type": null,
+      "coordinates": [
+        null
+      ]
+    },
+    "description": null,
+    "cover_image_url": null,
+    "camera": {
+      "bearing": null,
+      "pitch": null,
+      "zoom": null
+    },
+    "entrances": [
+      {
+        "id": null,
+        "name": null,
+        "is_main": null,
+        "description": null,
+        "location": {
+          "type": null,
+          "coordinates": [
+            null
+          ]
+        }
+      }
+    ],
+    "parking_lots": [
+      {
+        "id": null,
+        "name": null,
+        "priority": null,
+        "capacity": null,
+        "is_free": null,
+        "description": null,
+        "location": {
+          "type": null,
+          "coordinates": [
+            null
+          ]
+        },
+        "area": {
+          "type": null,
+          "coordinates": [
+            [
+              [
+                null
+              ]
+            ]
+          ]
+        },
+        "camera": {
+          "bearing": null,
+          "pitch": null,
+          "zoom": null
+        },
+        "camera_is_default": null
+      }
+    ],
+    "landmarks": [
+      {
+        "id": null,
+        "name": null,
+        "image_url": null,
+        "location": {
+          "type": null,
+          "coordinates": [
+            null
+          ]
+        }
+      }
+    ],
+    "navigation_target": {
+      "parking_lot_id": null,
+      "name": null,
+      "lng": null,
+      "lat": null
+    },
+    "arrival_radius_m": null,
+    "attributions": [
+      null
+    ],
+    "last_verified_at": null
+  },
+  "buildings": {
+    "type": null,
+    "features": [
+      {
+        "type": null,
+        "id": null,
+        "geometry": {
+          "type": null,
+          "coordinates": [
+            [
+              [
+                null
+              ]
+            ]
+          ]
+        },
+        "properties": {
+          "name": null,
+          "floor_count": null,
+          "render_height_m": null,
+          "is_target": null
+        }
+      }
+    ],
+    "attributions": [
+      null
+    ]
+  },
+  "walk_routes": {
+    "items": [
+      {
+        "id": null,
+        "parking_lot_id": null,
+        "entrance_id": null,
+        "path": {
+          "type": null,
+          "coordinates": [
+            [
+              null
+            ]
+          ]
+        },
+        "distance_m": null,
+        "walk_time_min": null,
+        "description": null,
+        "updated_at": null,
+        "steps": [
+          {
+            "id": null,
+            "step_order": null,
+            "instruction": null,
+            "landmark": null,
+            "location": {
+              "type": null,
+              "coordinates": [
+                null
+              ]
+            },
+            "camera": {
+              "bearing": null,
+              "pitch": null,
+              "zoom": null
+            },
+            "camera_is_default": null
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -250,10 +250,6 @@ h2 { font-size: 15px; margin: 0 0 8px; }
 .about-section p, .about-list p { margin: 4px 0 0; font-size: 14px; line-height: 1.55; }
 .about-list { margin-bottom: 16px; }
 
-/* ---- 가짜 응답(mock) 표시. mock 을 지울 때 같이 지운다 ---- */
-.mock-badge { position: fixed; top: 8px; right: 8px; z-index: 60; padding: 2px 8px; border-radius: 6px;
-  background: var(--target); color: #2a2108; font: 700 11px var(--mono); pointer-events: none; }
-
 /* ---- 홈 (F-01): 직접 그린 경로 그림과 유리 질감의 반투명 패널. 색은 위 토큰(--glass 등)만 쓴다 ---- */
 html:has(.home-app), body:has(.home-app) { background: var(--bg); color: var(--fg); }
 .home-app { width: min(100%, 1240px); max-width: none; min-height: 100vh; padding: 22px clamp(20px, 5vw, 72px) 28px;

@@ -17,7 +17,7 @@ function renderItems(q, data) {
   list.innerHTML = data.items.length
     ? data.items.map((p) => `<li><a class="card place-item" href="${placeUrl(p.id)}">
         <b>${escapeHtml(p.name)}</b> <span class="chip">${escapeHtml(CATEGORY_LABEL[p.category] || '기타')}</span></a></li>`).join('')
-    : `<li class="empty">“${escapeHtml(q)}”에 대한 결과가 없어요. 이름 일부만 넣어 보세요.</li>`
+    : `<li class="empty">“${escapeHtml(q)}”에 대한 결과가 없습니다. 이름 일부만 넣어 보세요.</li>`
 }
 
 // 3. 불러오기
