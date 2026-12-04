@@ -214,7 +214,9 @@ h2 { font-size: 15px; margin: 0 0 8px; }
 .key-form { padding: 16px; border: 1px solid var(--line); border-radius: 14px; }
 .key-form .notice { margin: 4px 0 0; }
 .admin-editor { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; }
-.admin-editor > .label:not(:first-child) { margin-top: 6px; }
+/* 편집 영역은 설정+지도(.admin-side), 단계 편집(.admin-main) 두 묶음. 좁은 화면은 위아래로 이어진다 */
+.admin-side, .admin-main { display: flex; flex-direction: column; gap: 8px; }
+.admin-side > .label:not(:first-child) { margin-top: 6px; }
 .route-meta { margin: 2px 0 4px; color: var(--muted); font-size: 11px; line-height: 1.5; overflow-wrap: anywhere; }
 .admin-editor .map-preview { margin: 4px 0; }
 .admin-actions { position: sticky; bottom: 8px; z-index: 10; padding: 8px; border: 1px solid var(--line); border-radius: 14px; background: color-mix(in srgb, var(--surface) 92%, transparent); box-shadow: var(--shadow); }
@@ -242,7 +244,7 @@ h2 { font-size: 15px; margin: 0 0 8px; }
 .cmp-row > span { display: block; margin-bottom: 6px; color: var(--muted); font-weight: 600; }
 .cmp-row .cmp > div { min-height: 62px; }
 .cmp-row.diff { border-color: var(--target); background: color-mix(in srgb, var(--target) 10%, var(--surface)); }
-.admin-editor > .notice { overflow-wrap: anywhere; }
+.admin-main > .notice { overflow-wrap: anywhere; }
 
 /* ---- 정보 페이지(about.html), 화면 아래 링크 ---- */
 .about-section p, .about-list p { margin: 4px 0 0; font-size: 14px; line-height: 1.55; }
@@ -354,6 +356,14 @@ html:has(.page-wide), body:has(.page-wide) { background: var(--bg); }
   .guide-wide .guide-card { left: 20px; right: auto; bottom: 20px; width: 400px; max-height: calc(100dvh - 220px); }
   .guide-wide .map-full .maplibregl-ctrl-top-right { top: 20px; right: 8px; } /* 뒤로 버튼이 왼쪽에만 있어 오른쪽 위를 비워 둘 필요가 없다 */
   .guide-wide .map-full .maplibregl-ctrl-bottom-right { bottom: 12px; right: 8px; } /* 넓은 화면은 안내 카드가 왼쪽이라 오른쪽 아래가 비어 있다 */
+
+  /* 관리자: 왼쪽 설정과 지도(스크롤해도 따라옴), 오른쪽 단계 편집. 키 입력 전에는 입력 상자만 가운데 */
+  .admin-app .key-form { width: min(100%, 440px); margin: 40px auto 0; }
+  .admin-editor { display: grid; grid-template-columns: minmax(340px, .85fr) minmax(0, 1.15fr); column-gap: clamp(24px, 3vw, 40px); align-items: start; }
+  .admin-editor[hidden] { display: none; }
+  .admin-side { position: sticky; top: 20px; }
+  .admin-side .map-preview { height: clamp(300px, 46vh, 520px); }
+  .admin-main .step-card { background: var(--surface); }
 }
 .app.has-footer > main { flex: 1 0 auto; }
 .home-footer { display: flex; align-items: center; gap: 18px; min-height: 67px; margin-top: 29px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; }
