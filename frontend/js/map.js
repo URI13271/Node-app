@@ -388,8 +388,8 @@ async function switchToCampusContext(map, reason, watch) {
   styleReady.delete(map) // 새 스타일이 준비될 때까지 레이어를 더하지 않는다 (style.load 에서 다시 그림)
   map.setStyle(campusContextStyle(ctx, cssVar), { diff: false })
   toast(reason === 'timeout'
-    ? '배경 지도가 늦어 저장해 둔 캠퍼스 지도로 보여 드려요.'
-    : '배경 지도를 받지 못해 저장해 둔 캠퍼스 지도로 보여 드려요.', 4000)
+    ? '배경 지도가 늦어 저장해 둔 캠퍼스 지도로 보여 드립니다.'
+    : '배경 지도를 받지 못해 저장해 둔 캠퍼스 지도로 보여 드립니다.', 4000)
 }
 
 /**

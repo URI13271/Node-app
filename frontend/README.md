@@ -76,12 +76,12 @@ Node.js 20 이상이 있으면 `frontend` 폴더에서 `npm test`를 실행한�
 
 | 단계 | 설정 | 동작 |
 |---|---|---|
-| 개발 (`ENV=local`, 기본) | `CSP_MODE` 비움 → report-only | 아무것도 막지 않는다. 위반은 브라우저 콘솔에 표시되고 서버 터미널에 `WARNING:csp:csp_violation ...` 로 남는다 |
+| 개발 (`ENV=local`, 기본) | `CSP_MODE` 비움 → report-only | 아무것도 막지 않는다. 위반은 브라우저 콘솔에 표시되고 서버 터미널에 `"logger": "csp"`, `"message": "csp_violation ..."` 인 JSON 한 줄로 남는다 |
 | 배포 전 점검 | `CSP_MODE=enforce` 로 켜고 화면 전체를 한 번씩 써 본다 | 실제로 막아 본다. 깨지는 곳을 고친다 |
 | 운영 (`ENV=prod`) | `CSP_MODE` 비움 → enforce | 정책 밖 스크립트, 이미지, 요청을 막는다 |
 | 급한 문제 | `CSP_MODE=report-only` 로 잠시 되돌림 | 원인을 고친 뒤 다시 enforce |
 
-서버 로그 예: `WARNING:csp:csp_violation script-src-attr blocked=inline page=guide.html source=:3`
+서버 로그 예: `{"level": "WARNING", "logger": "csp", "message": "csp_violation script-src-attr blocked=inline page=guide source=:3", "directive": "script-src-attr", ...}`
 (위반 규칙, 막힌 주소, 화면, 파일:줄. 쿼리 문자열은 남기지 않는다)
 
 **위반이 찍히면 바로 고친다.** 막지 않는다고 미뤄 두면 배포 전 점검에서 한꺼번에 고쳐야 한다. 자주 나오는 원인:
